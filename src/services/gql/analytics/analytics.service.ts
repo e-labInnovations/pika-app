@@ -6,6 +6,7 @@ import {
   GetMonthlyPeopleDocument,
   GetWeeklyExpensesDocument,
   GetMonthlyCalendarDocument,
+  YearWrapDocument,
   type GetDashboardSummaryQuery,
   type GetMonthlyCategoriesQuery,
   type GetMonthlyCategoriesQueryVariables,
@@ -17,6 +18,7 @@ import {
   type GetMonthlyCalendarQuery,
   type GetMonthlyCalendarQueryVariables,
 } from '../types/graphql';
+import type { YearWrap } from '@/lib/year-wrap';
 
 
 export const useGetDashboardSummary = () => {
@@ -107,4 +109,14 @@ export const useGetMonthlyCalendar = (
     error,
     refetch,
   };
+};
+
+/** Year in review. `null` year skips the request. */
+export const useYearWrap = (year: number | null) => {
+  const { data, loading, error, refetch } = useQuery(YearWrapDocument, {
+    variables: { year: year ?? 0 },
+    skip: year == null,
+    fetchPolicy: 'cache-and-network',
+  });
+  return { wrap: (data?.yearWrap ?? null) as YearWrap | null, loading, error, refetch };
 };

@@ -28,6 +28,7 @@ import { SplitsDebtsCard } from "@/components/home/SplitsDebtsCard";
 import { SpendingTagsCard } from "@/components/home/SpendingTagsCard";
 import { TopCategoriesCard } from "@/components/home/TopCategoriesCard";
 import { WeeklyActivityCard } from "@/components/home/WeeklyActivityCard";
+import { WrapBanner } from "@/components/home/WrapBanner";
 import { AIAssistantSheet } from "@/components/transaction/AIAssistantSheet";
 import { usePendingAIPrefill } from "@/context/AIPrefillBridgeContext";
 import {
@@ -94,6 +95,7 @@ export default function HomeScreen() {
           balanceChangePercent={dashboard?.balanceChangePercent}
           loading={dashboardLoading}
         />
+        <WrapBanner />
         <SmsDeck />
         <AutoAddedCard />
         <RecurringCard />

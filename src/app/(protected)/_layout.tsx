@@ -30,6 +30,7 @@ export default function ProtectedLayout() {
       <Stack.Screen name="settings" />
       <Stack.Screen name="transactions" />
       <Stack.Screen name="sms" />
+      <Stack.Screen name="wrap/[year]" options={{ animation: "fade_from_bottom" }} />
     </Stack>
   );
 }
