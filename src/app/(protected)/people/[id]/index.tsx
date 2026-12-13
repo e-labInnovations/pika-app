@@ -110,6 +110,8 @@ function RecentTxRow({
     t.person?.id !== personId
       ? t.shares?.find((s) => s.person?.id === personId)
       : undefined;
+  // They paid this for you: you owe them the amount
+  const paidForYou = t.paidBy?.id === personId;
   const catBg = t.category?.bgColor ?? "#f59e0b22";
   const catColor = t.category?.color ?? "#f59e0b";
   return (
@@ -166,10 +168,15 @@ function RecentTxRow({
               <Text style={{ fontSize: 10, fontWeight: "700", color: "#10b981" }}>SPLIT</Text>
             </View>
           )}
+          {paidForYou && (
+            <View className="px-1.5 py-px rounded-md" style={{ backgroundColor: "#ef444420" }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: "#ef4444" }}>PAID FOR YOU</Text>
+            </View>
+          )}
         </View>
       </View>
       <View className="items-end gap-0.5 shrink-0">
-        <Text style={{ fontSize: 13, fontWeight: "700", color: share ? "#10b981" : color }}>
+        <Text style={{ fontSize: 13, fontWeight: "700", color: share ? "#10b981" : paidForYou ? "#ef4444" : color }}>
           {fmt(parseFloat(share ? (share.amount ?? "0") : t.amount))}
         </Text>
         <Text className="text-[11px] text-on-surface-variant">

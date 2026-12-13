@@ -383,6 +383,23 @@ function TransactionRow({
             {t.title}
           </Text>
           <View className="flex-row items-center gap-1.5 flex-wrap">
+            {!t.account && t.paidBy && (
+              <>
+                <UserAvatar
+                  id={t.paidBy.id}
+                  name={t.paidBy.name}
+                  avatarUrl={t.paidBy.avatar?.url}
+                  size={14}
+                  radius={7}
+                />
+                <Text
+                  className="text-[11px] text-on-surface-variant"
+                  numberOfLines={1}
+                >
+                  Paid by {t.paidBy.name}
+                </Text>
+              </>
+            )}
             {t.account && (
               <>
                 <AccountAvatar

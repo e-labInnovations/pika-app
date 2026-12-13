@@ -648,6 +648,46 @@ export default function TransactionDetailScreen() {
           </View>
           )}
 
+          {/* ── Paid by a friend (no account) ── */}
+          {tx.paidBy && (
+            <View
+              className="rounded-2xl overflow-hidden"
+              style={{ backgroundColor: C.surfaceMid }}
+            >
+              <SectionBlock label="Paid by">
+                <TouchableOpacity
+                  onPress={() => router.push(`/people/${tx.paidBy!.id}`)}
+                  activeOpacity={0.7}
+                  className="flex-row items-center gap-3"
+                >
+                  <UserAvatar
+                    id={tx.paidBy.id}
+                    name={tx.paidBy.name}
+                    avatarUrl={tx.paidBy.avatar?.url}
+                    size={40}
+                    radius={20}
+                  />
+                  <View className="flex-1 min-w-0">
+                    <Text
+                      className="text-[14px] font-bold text-on-surface"
+                      numberOfLines={1}
+                    >
+                      {tx.paidBy.name}
+                    </Text>
+                    <Text className="text-[12px] text-on-surface-variant">
+                      Paid for you · you owe them this
+                    </Text>
+                  </View>
+                  <DynamicIcon
+                    name="arrow-right"
+                    size={14}
+                    color={C.onSurfaceVariant}
+                  />
+                </TouchableOpacity>
+              </SectionBlock>
+            </View>
+          )}
+
           {/* ── Person ── */}
           {tx.person && (
             <View

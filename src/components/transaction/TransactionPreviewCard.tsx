@@ -235,7 +235,28 @@ export function TransactionPreviewCard({
         </View>
       ) : null}
 
-      {missing?.account && !data.account ? (
+      {/* Paid by a friend (no account) */}
+      {data.paidBy ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <View
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 14,
+              backgroundColor: "#ef444422",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <DynamicIcon name="hand-coins" size={14} color="#ef4444" />
+          </View>
+          <Text style={{ fontSize: 13, color: C.onSurface, fontWeight: "500" }}>
+            Paid by {data.paidBy.name}
+          </Text>
+        </View>
+      ) : null}
+
+      {missing?.account && !data.account && !data.paidBy ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <View
             style={{

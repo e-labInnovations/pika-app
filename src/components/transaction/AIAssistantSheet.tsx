@@ -63,6 +63,8 @@ export interface AITransactionData {
   account?: AccountFieldsFragment | null;
   toAccount?: AccountFieldsFragment | null;
   person?: PersonFieldsFragment | null;
+  /** A friend who paid this expense for you ("Rony paid for my lunch"); then no account */
+  paidBy?: PersonFieldsFragment | null;
   tags?: TagFieldsFragment[];
   /** Friends' shares when the AI detected a split (people already resolved) */
   shares?: { person: PersonFieldsFragment | null; amount: string }[];
@@ -108,6 +110,7 @@ export function aiDataToFormValues(
     account: (data.account as AccountFieldsFragment) ?? null,
     toAccount: (data.toAccount as AccountFieldsFragment) ?? null,
     person: (data.person as PersonFieldsFragment) ?? null,
+    paidBy: (data.paidBy as PersonFieldsFragment) ?? null,
     // Always set: direct "Create" builds the payload from these values, which reads shares
     shares: (data.shares ?? [])
       .filter((s) => s.person)
@@ -386,7 +389,8 @@ export function AIAssistantSheet({ visible, onClose, onUseDetails, onCreated, in
     const hasTitle = !!result.title?.trim();
     const hasAmount =
       result.amount != null && !isNaN(parseFloat(String(result.amount))) && parseFloat(String(result.amount)) > 0;
-    const hasAccount = !!result.account?.id;
+    // A friend who paid stands in for the account
+    const hasAccount = !!result.account?.id || !!result.paidBy?.id;
     const hasCategory = !!result.category?.id;
     const hasToAccount = result.type !== "transfer" || !!result.toAccount?.id;
     return hasTitle && hasAmount && hasAccount && hasCategory && hasToAccount;

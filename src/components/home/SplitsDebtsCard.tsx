@@ -163,7 +163,8 @@ function TxSheetRow({
     hour: "numeric",
     minute: "2-digit",
   });
-  const accountName = (tx.account as any)?.name ?? "";
+  const accountName =
+    (tx.account as any)?.name ?? (tx.paidBy ? `Paid by ${tx.paidBy.name}` : "");
 
   return (
     <View className="flex-row items-center gap-3 p-3 rounded-[14px] bg-surface-mid">
