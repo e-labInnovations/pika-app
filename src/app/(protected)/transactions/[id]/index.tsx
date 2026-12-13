@@ -588,6 +588,37 @@ export default function TransactionDetailScreen() {
             </View>
           </View>
 
+          {/* ── Category ── */}
+          {tx.category && (
+            <View
+              className="rounded-2xl overflow-hidden"
+              style={{ backgroundColor: C.surfaceMid }}
+            >
+              <SectionBlock label="Category">
+                <View className="flex-row items-center gap-2.5">
+                  <View
+                    className="w-8 h-8 rounded-full items-center justify-center"
+                    style={{ backgroundColor: catBg }}
+                  >
+                    <DynamicIcon
+                      name={tx.category.icon ?? "receipt"}
+                      size={16}
+                      color={catColor}
+                    />
+                  </View>
+                  <Text
+                    className="flex-1 text-[14px] font-semibold text-on-surface"
+                    numberOfLines={2}
+                  >
+                    {tx.category.parent?.name
+                      ? `${tx.category.parent.name} › ${tx.category.name}`
+                      : tx.category.name}
+                  </Text>
+                </View>
+              </SectionBlock>
+            </View>
+          )}
+
           {/* ── Account(s) — none when a friend paid ── */}
           {tx.account && (
           <View

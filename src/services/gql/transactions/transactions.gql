@@ -5,6 +5,10 @@ fragment TransactionCategoryFields on Category {
   color
   bgColor
   type
+  parent {
+    id
+    name
+  }
 }
 
 fragment TransactionAccountFields on Account {
