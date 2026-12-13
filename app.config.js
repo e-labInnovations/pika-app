@@ -76,7 +76,8 @@ export default {
       [
         'expo-notifications',
         {
-          icon: './assets/icons/adaptive-icon.png',
+          // Android draws this as a silhouette: white on transparent, tinted with `color`.
+          icon: './assets/icons/notification-icon.png',
           color: '#4d8eff',
           defaultChannel: 'default',
           sounds: [],
