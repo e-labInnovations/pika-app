@@ -49,7 +49,8 @@ jobs:
             --environment production --non-interactive --json > update.json
           cat update.json
 
-      - name: Mark as mandatory
+      # Its own step: values appended to GITHUB_ENV are only visible from the next step on.
+      - name: Read the update
         if: ${{ inputs.mandatory }}
         run: |
           node -e '
@@ -59,6 +60,10 @@ jobs:
             require("fs").appendFileSync(process.env.GITHUB_ENV,
               `GROUP=${u.group}\nRUNTIME=${u.runtimeVersion}\nCREATED_AT=${u.createdAt}\n`);
           '
+
+      - name: Mark as mandatory
+        if: ${{ inputs.mandatory }}
+        run: |
           gh release view app-manifest > /dev/null 2>&1 || \
             gh release create app-manifest --prerelease --title "App update manifest" \
               --notes "latest.json here tells the app which update to offer. Do not delete."
