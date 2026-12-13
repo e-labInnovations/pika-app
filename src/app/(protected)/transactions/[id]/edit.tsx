@@ -254,6 +254,7 @@ export default function EditTransactionScreen() {
     account: (tx.account as AccountFieldsFragment | null) ?? null,
     toAccount: (tx.toAccount as AccountFieldsFragment | null) ?? null,
     person: (tx.person as PersonFieldsFragment | null) ?? null,
+    paidBy: (tx.paidBy as PersonFieldsFragment | null) ?? null,
     shares: (tx.shares ?? [])
       .filter((s) => s.person)
       .map((s) => ({ person: s.person as PersonFieldsFragment, amount: s.amount ?? "" })),

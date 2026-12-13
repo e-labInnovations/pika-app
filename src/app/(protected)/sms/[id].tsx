@@ -58,6 +58,7 @@ export default function ReviewSmsScreen() {
     account: account.data ?? null,
     toAccount: toAccount.data ?? null,
     person: person.data ?? null,
+    paidBy: null,
     shares: ((s?.shares ?? []) as { person: string; amount: string }[]).flatMap((sh) => {
       const who = people?.find((x) => x.id === sh.person);
       return who ? [{ person: who, amount: sh.amount }] : [];
@@ -101,6 +102,8 @@ export default function ReviewSmsScreen() {
       onCancel={() => router.back()}
       submitLabel="Confirm"
       title="Review SMS"
+      // A bank SMS always comes from one of your accounts
+      allowPaidBy={false}
       saving={saving}
       header={
         <View style={{ gap: 8 }}>

@@ -83,6 +83,8 @@ export type TxFormValues = {
   account: AccountFieldsFragment | null;
   toAccount: AccountFieldsFragment | null;
   person: PersonFieldsFragment | null;
+  /** A friend who paid this expense for you: no account, you owe them */
+  paidBy: PersonFieldsFragment | null;
   /** Friends' shares of an expense; each is money that person owes you */
   shares: SplitShare[];
   tags: TagFieldsFragment[];
@@ -106,6 +108,8 @@ export type TxFormProps = {
   header?: React.ReactNode;
   /** Warn when the payment looks already recorded (new transactions) */
   checkDuplicates?: boolean;
+  /** Offer "paid by a friend" on expenses (off for bank SMS, which always has an account) */
+  allowPaidBy?: boolean;
 };
 
 // ── Type mutation map ─────────────────────────────────────────────────────────
@@ -285,6 +289,7 @@ export function TransactionForm({
   seedAttachments,
   header,
   checkDuplicates = false,
+  allowPaidBy = true,
 }: TxFormProps) {
   const C = useColors();
   const insets = useSafeAreaInsets();
@@ -347,6 +352,9 @@ export function TransactionForm({
   const [showAccount, setShowAccount] = useState(false);
   const [showToAccount, setShowToAccount] = useState(false);
   const [showPerson, setShowPerson] = useState(false);
+  const [showPaidBy, setShowPaidBy] = useState(false);
+  // "A friend paid": the account card asks who instead of which account
+  const [friendPaid, setFriendPaid] = useState(initialValues.paidBy !== null);
   const [showSplit, setShowSplit] = useState(false);
   const [showTags, setShowTags] = useState(false);
 
@@ -463,7 +471,8 @@ export function TransactionForm({
         setValues((v) => ({
           ...v,
           category: v.category ?? cat,
-          person: v.person ?? (v.type === "transfer" ? null : person),
+          person:
+            v.person ?? (v.type === "transfer" || v.paidBy ? null : person),
         }));
         if (cat) setPredictedCategory(cat);
         if (person) setPredictedPerson(person);
@@ -519,7 +528,7 @@ export function TransactionForm({
     values.title.trim().length > 0 &&
     values.amount.trim().length > 0 &&
     !isNaN(parseFloat(values.amount)) &&
-    values.account !== null &&
+    (friendPaid ? values.paidBy !== null : values.account !== null) &&
     (!isTransfer || values.toAccount !== null) &&
     values.category !== null &&
     !sharesTooBig &&
@@ -534,7 +543,21 @@ export function TransactionForm({
       person: t === "transfer" ? null : v.person, // transfers don't have a person
       shares: t === "expense" ? v.shares : [], // only expenses can be split
       toAccount: t !== "transfer" ? null : v.toAccount,
+      paidBy: t === "expense" ? v.paidBy : null, // only expenses can be paid by a friend
     }));
+    if (t !== "expense") setFriendPaid(false);
+  };
+
+  /** Switch the account card between "from my account" and "a friend paid". */
+  const chooseFriendPaid = (on: boolean) => {
+    setFriendPaid(on);
+    if (on) {
+      // A friend-paid expense has no account, person or split
+      setValues((v) => ({ ...v, account: null, person: null, shares: [] }));
+      if (!values.paidBy) setShowPaidBy(true);
+    } else {
+      set("paidBy", null);
+    }
   };
 
   // ── Attachment helpers ────────────────────────────────────────────────────
@@ -1012,6 +1035,77 @@ export function TransactionForm({
             overflow: "hidden",
           }}
         >
+          {values.type === "expense" && allowPaidBy && (
+            <View
+              style={{
+                flexDirection: "row",
+                gap: 4,
+                margin: 10,
+                marginBottom: 0,
+                padding: 3,
+                borderRadius: 12,
+                backgroundColor: C.surfaceHigh,
+              }}
+            >
+              {([
+                [false, "I paid"],
+                [true, "A friend paid"],
+              ] as const).map(([on, label]) => (
+                <TouchableOpacity
+                  key={label}
+                  onPress={() => chooseFriendPaid(on)}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 7,
+                    borderRadius: 9,
+                    alignItems: "center",
+                    backgroundColor: friendPaid === on ? C.surfaceMid : "transparent",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "700",
+                      color: friendPaid === on ? C.onSurface : C.onSurfaceVariant,
+                    }}
+                  >
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+          {friendPaid ? (
+            <PickerRow label="Paid by *" onPress={() => setShowPaidBy(true)}>
+              {values.paidBy ? (
+                <View style={{ gap: 2 }}>
+                  <View
+                    style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+                  >
+                    <UserAvatar
+                      id={values.paidBy.id}
+                      name={values.paidBy.name}
+                      avatarUrl={values.paidBy.avatar?.url}
+                      size={28}
+                      radius={14}
+                    />
+                    <Text
+                      style={{ fontSize: 14, fontWeight: "600", color: C.onSurface }}
+                    >
+                      {values.paidBy.name}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 12, color: C.onSurfaceVariant }}>
+                    Amount = your part. You'll owe them this.
+                  </Text>
+                </View>
+              ) : (
+                <Text style={{ fontSize: 14, color: C.outlineVariant }}>
+                  Who paid for you?
+                </Text>
+              )}
+            </PickerRow>
+          ) : (
           <PickerRow
             label={isTransfer ? "From Account *" : "Account *"}
             onPress={() => setShowAccount(true)}
@@ -1044,6 +1138,7 @@ export function TransactionForm({
               </Text>
             )}
           </PickerRow>
+          )}
 
           {isTransfer && (
             <>
@@ -1094,8 +1189,8 @@ export function TransactionForm({
           )}
         </View>
 
-        {/* ── Person (hidden for transfer) ── */}
-        {!isTransfer && (
+        {/* ── Person (hidden for transfer and friend-paid) ── */}
+        {!isTransfer && !friendPaid && (
           <View
             style={{
               borderRadius: 16,
@@ -1138,8 +1233,8 @@ export function TransactionForm({
           </View>
         )}
 
-        {/* ── Split with (expenses only) ── */}
-        {values.type === "expense" && (
+        {/* ── Split with (expenses I paid only) ── */}
+        {values.type === "expense" && !friendPaid && (
           <View
             style={{
               borderRadius: 16,
@@ -1418,6 +1513,12 @@ export function TransactionForm({
         selectedId={values.person?.id ?? null}
         onSelect={(p) => set("person", p)}
       />
+      <PersonPickerSheet
+        visible={showPaidBy}
+        onClose={() => setShowPaidBy(false)}
+        selectedId={values.paidBy?.id ?? null}
+        onSelect={(p) => set("paidBy", p)}
+      />
       <SplitSheet
         visible={showSplit}
         onClose={() => setShowSplit(false)}
@@ -1462,9 +1563,11 @@ function baseFields(
     amount: v.amount.trim(),
     date: v.date.toISOString(),
     category: v.category?.id ?? undefined,
-    account: v.account?.id,
+    // A friend-paid expense has no account (the server clears it too)
+    account: v.paidBy ? clearable(null) : v.account?.id,
+    paidBy: clearable(v.type === "expense" ? v.paidBy?.id : null),
     toAccount: clearable(v.toAccount?.id),
-    person: clearable(v.person?.id),
+    person: clearable(v.paidBy ? null : v.person?.id),
     // Empty array on update clears a previous split
     shares:
       v.type === "expense" && v.shares.length > 0

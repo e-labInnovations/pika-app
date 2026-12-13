@@ -74,6 +74,7 @@ export function WalletCheckCard() {
       account: wallet,
       toAccount: null,
       person: null,
+      paidBy: null,
       shares: [],
       tags: [],
       note: `Counted ${actual.toFixed(2)}, Pika had ${pika.toFixed(2)}`,

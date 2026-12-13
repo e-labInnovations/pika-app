@@ -19,6 +19,7 @@ const DEFAULT_FORM_VALUES = (
   type: TxType,
   amount: string,
   person: TxFormValues["person"],
+  paidBy: TxFormValues["paidBy"] = null,
 ): TxFormValues => ({
   title: "",
   amount,
@@ -28,6 +29,7 @@ const DEFAULT_FORM_VALUES = (
   account: null,
   toAccount: null,
   person,
+  paidBy,
   shares: [],
   tags: [],
   note: "",
@@ -96,8 +98,10 @@ export default function AddTransactionScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingAIPrefill]);
 
-  const { personId, type, amount, linkTo } = useLocalSearchParams<{
+  const { personId, paidById, type, amount, linkTo } = useLocalSearchParams<{
     personId?: string;
+    /** A friend who paid this expense for you (from the person page) */
+    paidById?: string;
     type?: string;
     amount?: string;
     /** Comma-separated shared-expense ids this payback settles (from the person page) */
@@ -107,11 +111,13 @@ export default function AddTransactionScreen() {
 
   // Will use Apollo cache instantly if person page was visited — skip: !personId
   const { data: prefillPerson } = useGetPerson(personId ?? "");
+  const { data: prefillPaidBy } = useGetPerson(paidById ?? "");
 
   const baseValues = DEFAULT_FORM_VALUES(
-    (type as TxType | undefined) ?? "expense",
+    prefillPaidBy ? "expense" : ((type as TxType | undefined) ?? "expense"),
     amount ?? "",
-    prefillPerson ?? null,
+    prefillPaidBy ? null : (prefillPerson ?? null),
+    prefillPaidBy ?? null,
   );
 
   const initialValues: TxFormValues = aiPrefill
@@ -127,10 +133,12 @@ export default function AddTransactionScreen() {
         { data: formValuesToMutationInput(values, attachmentIds) },
         pendingPromptId,
       );
-      // A payback started from "Owes you for": link it to the shares it pays back
+      // A payback started from "Owes you for" — money they sent, or something they
+      // paid for you — is linked to the shares it pays back
       const newId = res.data?.createTransaction?.id;
       const targets = (linkTo ?? "").split(",").filter(Boolean);
-      if (newId && values.type === "income" && targets.length) {
+      const isPayback = values.type === "income" || (values.type === "expense" && !!values.paidBy);
+      if (newId && isPayback && targets.length) {
         try {
           for (const to of targets) {
             await createLink({ from: newId, to, type: TransactionLink_type_MutationInput.repaid });

@@ -73,6 +73,9 @@ fragment TransactionFields on Transaction {
   person {
     ...TransactionPersonFields
   }
+  paidBy {
+    ...TransactionPersonFields
+  }
   shares {
     id
     amount
