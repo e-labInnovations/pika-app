@@ -142,21 +142,25 @@ function RecentTxRow({
           {t.title}
         </Text>
         <View className="flex-row items-center gap-1.5">
-          <AccountAvatar
-            avatarUrl={t.account.avatar?.url}
-            icon={t.account.icon}
-            bgColor={t.account.bgColor}
-            iconColor={t.account.color}
-            name={t.account.name}
-            size={12}
-          />
-          <Text
-            className="text-[11px] text-on-surface-variant"
-            numberOfLines={1}
-          >
-            {t.account.name}
-            {t.toAccount ? ` → ${t.toAccount.name}` : ""}
-          </Text>
+          {t.account && (
+            <>
+              <AccountAvatar
+                avatarUrl={t.account.avatar?.url}
+                icon={t.account.icon}
+                bgColor={t.account.bgColor}
+                iconColor={t.account.color}
+                name={t.account.name}
+                size={12}
+              />
+              <Text
+                className="text-[11px] text-on-surface-variant"
+                numberOfLines={1}
+              >
+                {t.account.name}
+                {t.toAccount ? ` → ${t.toAccount.name}` : ""}
+              </Text>
+            </>
+          )}
           {share && (
             <View className="px-1.5 py-px rounded-md" style={{ backgroundColor: "#10b98120" }}>
               <Text style={{ fontSize: 10, fontWeight: "700", color: "#10b981" }}>SPLIT</Text>

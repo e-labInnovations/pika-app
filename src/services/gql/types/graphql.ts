@@ -12288,11 +12288,20 @@ export type PayloadMcpApiKey_PayloadMcpResource = {
 
 export type PayloadMcpApiKey_PayloadMcpTool = {
   __typename?: 'PayloadMcpApiKey_PayloadMcpTool';
+  addTransactions?: Maybe<Scalars['Boolean']['output']>;
+  deleteTransactions?: Maybe<Scalars['Boolean']['output']>;
+  getBalances?: Maybe<Scalars['Boolean']['output']>;
+  getContext?: Maybe<Scalars['Boolean']['output']>;
   getCurrentUser?: Maybe<Scalars['Boolean']['output']>;
   getDashboardSummary?: Maybe<Scalars['Boolean']['output']>;
   getMonthlyCategories?: Maybe<Scalars['Boolean']['output']>;
   getMonthlyPeople?: Maybe<Scalars['Boolean']['output']>;
   getMonthlyTags?: Maybe<Scalars['Boolean']['output']>;
+  getOverview?: Maybe<Scalars['Boolean']['output']>;
+  searchTransactions?: Maybe<Scalars['Boolean']['output']>;
+  smsQueue?: Maybe<Scalars['Boolean']['output']>;
+  splitTransaction?: Maybe<Scalars['Boolean']['output']>;
+  updateTransactions?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type PayloadMcpApiKey_People = {
@@ -12485,6 +12494,30 @@ export type PayloadMcpApiKey_payload_mcp_resource__timezones_operator = {
   not_equals?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+export type PayloadMcpApiKey_payload_mcp_tool__addTransactions_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__deleteTransactions_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__getBalances_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__getContext_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 export type PayloadMcpApiKey_payload_mcp_tool__getCurrentUser_operator = {
   equals?: InputMaybe<Scalars['Boolean']['input']>;
   exists?: InputMaybe<Scalars['Boolean']['input']>;
@@ -12510,6 +12543,36 @@ export type PayloadMcpApiKey_payload_mcp_tool__getMonthlyPeople_operator = {
 };
 
 export type PayloadMcpApiKey_payload_mcp_tool__getMonthlyTags_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__getOverview_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__searchTransactions_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__smsQueue_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__splitTransaction_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type PayloadMcpApiKey_payload_mcp_tool__updateTransactions_operator = {
   equals?: InputMaybe<Scalars['Boolean']['input']>;
   exists?: InputMaybe<Scalars['Boolean']['input']>;
   not_equals?: InputMaybe<Scalars['Boolean']['input']>;
@@ -12694,11 +12757,20 @@ export type PayloadMcpApiKey_where = {
   payload_mcp_resource__currency?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__currency_operator>;
   payload_mcp_resource__timezone?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__timezone_operator>;
   payload_mcp_resource__timezones?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__timezones_operator>;
+  payload_mcp_tool__addTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__addTransactions_operator>;
+  payload_mcp_tool__deleteTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__deleteTransactions_operator>;
+  payload_mcp_tool__getBalances?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getBalances_operator>;
+  payload_mcp_tool__getContext?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getContext_operator>;
   payload_mcp_tool__getCurrentUser?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getCurrentUser_operator>;
   payload_mcp_tool__getDashboardSummary?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getDashboardSummary_operator>;
   payload_mcp_tool__getMonthlyCategories?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyCategories_operator>;
   payload_mcp_tool__getMonthlyPeople?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyPeople_operator>;
   payload_mcp_tool__getMonthlyTags?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyTags_operator>;
+  payload_mcp_tool__getOverview?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getOverview_operator>;
+  payload_mcp_tool__searchTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__searchTransactions_operator>;
+  payload_mcp_tool__smsQueue?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__smsQueue_operator>;
+  payload_mcp_tool__splitTransaction?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__splitTransaction_operator>;
+  payload_mcp_tool__updateTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__updateTransactions_operator>;
   people__create?: InputMaybe<PayloadMcpApiKey_people__create_operator>;
   people__delete?: InputMaybe<PayloadMcpApiKey_people__delete_operator>;
   people__find?: InputMaybe<PayloadMcpApiKey_people__find_operator>;
@@ -12748,11 +12820,20 @@ export type PayloadMcpApiKey_where_and = {
   payload_mcp_resource__currency?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__currency_operator>;
   payload_mcp_resource__timezone?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__timezone_operator>;
   payload_mcp_resource__timezones?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__timezones_operator>;
+  payload_mcp_tool__addTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__addTransactions_operator>;
+  payload_mcp_tool__deleteTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__deleteTransactions_operator>;
+  payload_mcp_tool__getBalances?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getBalances_operator>;
+  payload_mcp_tool__getContext?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getContext_operator>;
   payload_mcp_tool__getCurrentUser?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getCurrentUser_operator>;
   payload_mcp_tool__getDashboardSummary?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getDashboardSummary_operator>;
   payload_mcp_tool__getMonthlyCategories?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyCategories_operator>;
   payload_mcp_tool__getMonthlyPeople?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyPeople_operator>;
   payload_mcp_tool__getMonthlyTags?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyTags_operator>;
+  payload_mcp_tool__getOverview?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getOverview_operator>;
+  payload_mcp_tool__searchTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__searchTransactions_operator>;
+  payload_mcp_tool__smsQueue?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__smsQueue_operator>;
+  payload_mcp_tool__splitTransaction?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__splitTransaction_operator>;
+  payload_mcp_tool__updateTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__updateTransactions_operator>;
   people__create?: InputMaybe<PayloadMcpApiKey_people__create_operator>;
   people__delete?: InputMaybe<PayloadMcpApiKey_people__delete_operator>;
   people__find?: InputMaybe<PayloadMcpApiKey_people__find_operator>;
@@ -12802,11 +12883,20 @@ export type PayloadMcpApiKey_where_or = {
   payload_mcp_resource__currency?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__currency_operator>;
   payload_mcp_resource__timezone?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__timezone_operator>;
   payload_mcp_resource__timezones?: InputMaybe<PayloadMcpApiKey_payload_mcp_resource__timezones_operator>;
+  payload_mcp_tool__addTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__addTransactions_operator>;
+  payload_mcp_tool__deleteTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__deleteTransactions_operator>;
+  payload_mcp_tool__getBalances?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getBalances_operator>;
+  payload_mcp_tool__getContext?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getContext_operator>;
   payload_mcp_tool__getCurrentUser?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getCurrentUser_operator>;
   payload_mcp_tool__getDashboardSummary?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getDashboardSummary_operator>;
   payload_mcp_tool__getMonthlyCategories?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyCategories_operator>;
   payload_mcp_tool__getMonthlyPeople?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyPeople_operator>;
   payload_mcp_tool__getMonthlyTags?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getMonthlyTags_operator>;
+  payload_mcp_tool__getOverview?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__getOverview_operator>;
+  payload_mcp_tool__searchTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__searchTransactions_operator>;
+  payload_mcp_tool__smsQueue?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__smsQueue_operator>;
+  payload_mcp_tool__splitTransaction?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__splitTransaction_operator>;
+  payload_mcp_tool__updateTransactions?: InputMaybe<PayloadMcpApiKey_payload_mcp_tool__updateTransactions_operator>;
   people__create?: InputMaybe<PayloadMcpApiKey_people__create_operator>;
   people__delete?: InputMaybe<PayloadMcpApiKey_people__delete_operator>;
   people__find?: InputMaybe<PayloadMcpApiKey_people__find_operator>;
@@ -13566,11 +13656,20 @@ export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Delete = {
 
 export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Fields = {
   __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Fields';
+  addTransactions?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions>;
+  deleteTransactions?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions>;
+  getBalances?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances>;
+  getContext?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext>;
   getCurrentUser?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getCurrentUser>;
   getDashboardSummary?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getDashboardSummary>;
   getMonthlyCategories?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getMonthlyCategories>;
   getMonthlyPeople?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getMonthlyPeople>;
   getMonthlyTags?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getMonthlyTags>;
+  getOverview?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview>;
+  searchTransactions?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions>;
+  smsQueue?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue>;
+  splitTransaction?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction>;
+  updateTransactions?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions>;
 };
 
 export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Read = {
@@ -13580,6 +13679,118 @@ export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Read = {
 
 export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Update = {
   __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_addTransactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_deleteTransactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getBalances_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getContext_Update';
   permission: Scalars['Boolean']['output'];
 };
 
@@ -13720,6 +13931,146 @@ export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getMonthlyTags_Rea
 
 export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getMonthlyTags_Update = {
   __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getMonthlyTags_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_getOverview_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_searchTransactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_smsQueue_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_splitTransaction_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions';
+  create?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysDocAccessFields_payload_mcp_tool_updateTransactions_Update';
   permission: Scalars['Boolean']['output'];
 };
 
@@ -15370,11 +15721,20 @@ export type PayloadMcpApiKeysFields_payload_mcp_tool_Delete = {
 
 export type PayloadMcpApiKeysFields_payload_mcp_tool_Fields = {
   __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_Fields';
+  addTransactions?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions>;
+  deleteTransactions?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions>;
+  getBalances?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getBalances>;
+  getContext?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getContext>;
   getCurrentUser?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getCurrentUser>;
   getDashboardSummary?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getDashboardSummary>;
   getMonthlyCategories?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getMonthlyCategories>;
   getMonthlyPeople?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getMonthlyPeople>;
   getMonthlyTags?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getMonthlyTags>;
+  getOverview?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getOverview>;
+  searchTransactions?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions>;
+  smsQueue?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue>;
+  splitTransaction?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction>;
+  updateTransactions?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions>;
 };
 
 export type PayloadMcpApiKeysFields_payload_mcp_tool_Read = {
@@ -15384,6 +15744,118 @@ export type PayloadMcpApiKeysFields_payload_mcp_tool_Read = {
 
 export type PayloadMcpApiKeysFields_payload_mcp_tool_Update = {
   __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_addTransactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_deleteTransactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getBalances = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getBalances';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getBalances_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getContext = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getContext';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getContext_Update';
   permission: Scalars['Boolean']['output'];
 };
 
@@ -15524,6 +15996,146 @@ export type PayloadMcpApiKeysFields_payload_mcp_tool_getMonthlyTags_Read = {
 
 export type PayloadMcpApiKeysFields_payload_mcp_tool_getMonthlyTags_Update = {
   __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getMonthlyTags_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getOverview = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getOverview';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_getOverview_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_searchTransactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_smsQueue_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_splitTransaction_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions';
+  create?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Create>;
+  delete?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Delete>;
+  read?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Read>;
+  update?: Maybe<PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Update>;
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Create = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Delete = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Read = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Update = {
+  __typename?: 'PayloadMcpApiKeysFields_payload_mcp_tool_updateTransactions_Update';
   permission: Scalars['Boolean']['output'];
 };
 
@@ -21503,7 +22115,7 @@ export type TimezonesResult = {
 
 export type Transaction = {
   __typename?: 'Transaction';
-  account: Account;
+  account?: Maybe<Account>;
   amount: Scalars['String']['output'];
   amountValue?: Maybe<Scalars['Float']['output']>;
   attachments?: Maybe<Array<Media>>;
@@ -21518,6 +22130,7 @@ export type Transaction = {
   myShare?: Maybe<Scalars['Float']['output']>;
   note?: Maybe<Scalars['String']['output']>;
   outgoingLinks?: Maybe<Transaction_OutgoingLinks>;
+  paidBy?: Maybe<Person>;
   person?: Maybe<Person>;
   shares?: Maybe<Array<Transaction_Shares>>;
   source?: Maybe<Transaction_source>;
@@ -22821,6 +23434,7 @@ export type Transaction_Shares = {
 export type Transaction_account_operator = {
   all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
   equals?: InputMaybe<Scalars['JSON']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
   in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
   not_equals?: InputMaybe<Scalars['JSON']['input']>;
   not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
@@ -22939,6 +23553,15 @@ export type Transaction_note_operator = {
   exists?: InputMaybe<Scalars['Boolean']['input']>;
   like?: InputMaybe<Scalars['String']['input']>;
   not_equals?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Transaction_paidBy_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
 };
 
 export type Transaction_person_operator = {
@@ -23098,6 +23721,7 @@ export type Transaction_where = {
   isActive?: InputMaybe<Transaction_isActive_operator>;
   myShare?: InputMaybe<Transaction_myShare_operator>;
   note?: InputMaybe<Transaction_note_operator>;
+  paidBy?: InputMaybe<Transaction_paidBy_operator>;
   person?: InputMaybe<Transaction_person_operator>;
   shares__amount?: InputMaybe<Transaction_shares__amount_operator>;
   shares__id?: InputMaybe<Transaction_shares__id_operator>;
@@ -23127,6 +23751,7 @@ export type Transaction_where_and = {
   isActive?: InputMaybe<Transaction_isActive_operator>;
   myShare?: InputMaybe<Transaction_myShare_operator>;
   note?: InputMaybe<Transaction_note_operator>;
+  paidBy?: InputMaybe<Transaction_paidBy_operator>;
   person?: InputMaybe<Transaction_person_operator>;
   shares__amount?: InputMaybe<Transaction_shares__amount_operator>;
   shares__id?: InputMaybe<Transaction_shares__id_operator>;
@@ -23156,6 +23781,7 @@ export type Transaction_where_or = {
   isActive?: InputMaybe<Transaction_isActive_operator>;
   myShare?: InputMaybe<Transaction_myShare_operator>;
   note?: InputMaybe<Transaction_note_operator>;
+  paidBy?: InputMaybe<Transaction_paidBy_operator>;
   person?: InputMaybe<Transaction_person_operator>;
   shares__amount?: InputMaybe<Transaction_shares__amount_operator>;
   shares__id?: InputMaybe<Transaction_shares__id_operator>;
@@ -23224,6 +23850,7 @@ export type TransactionsDocAccessFields = {
   myShare?: Maybe<TransactionsDocAccessFields_myShare>;
   note?: Maybe<TransactionsDocAccessFields_note>;
   outgoingLinks?: Maybe<TransactionsDocAccessFields_outgoingLinks>;
+  paidBy?: Maybe<TransactionsDocAccessFields_paidBy>;
   person?: Maybe<TransactionsDocAccessFields_person>;
   shares?: Maybe<TransactionsDocAccessFields_shares>;
   source?: Maybe<TransactionsDocAccessFields_source>;
@@ -23627,6 +24254,34 @@ export type TransactionsDocAccessFields_outgoingLinks_Update = {
   permission: Scalars['Boolean']['output'];
 };
 
+export type TransactionsDocAccessFields_paidBy = {
+  __typename?: 'TransactionsDocAccessFields_paidBy';
+  create?: Maybe<TransactionsDocAccessFields_paidBy_Create>;
+  delete?: Maybe<TransactionsDocAccessFields_paidBy_Delete>;
+  read?: Maybe<TransactionsDocAccessFields_paidBy_Read>;
+  update?: Maybe<TransactionsDocAccessFields_paidBy_Update>;
+};
+
+export type TransactionsDocAccessFields_paidBy_Create = {
+  __typename?: 'TransactionsDocAccessFields_paidBy_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsDocAccessFields_paidBy_Delete = {
+  __typename?: 'TransactionsDocAccessFields_paidBy_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsDocAccessFields_paidBy_Read = {
+  __typename?: 'TransactionsDocAccessFields_paidBy_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsDocAccessFields_paidBy_Update = {
+  __typename?: 'TransactionsDocAccessFields_paidBy_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
 export type TransactionsDocAccessFields_person = {
   __typename?: 'TransactionsDocAccessFields_person';
   create?: Maybe<TransactionsDocAccessFields_person_Create>;
@@ -23987,6 +24642,7 @@ export type TransactionsFields = {
   myShare?: Maybe<TransactionsFields_myShare>;
   note?: Maybe<TransactionsFields_note>;
   outgoingLinks?: Maybe<TransactionsFields_outgoingLinks>;
+  paidBy?: Maybe<TransactionsFields_paidBy>;
   person?: Maybe<TransactionsFields_person>;
   shares?: Maybe<TransactionsFields_shares>;
   source?: Maybe<TransactionsFields_source>;
@@ -24387,6 +25043,34 @@ export type TransactionsFields_outgoingLinks_Read = {
 
 export type TransactionsFields_outgoingLinks_Update = {
   __typename?: 'TransactionsFields_outgoingLinks_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsFields_paidBy = {
+  __typename?: 'TransactionsFields_paidBy';
+  create?: Maybe<TransactionsFields_paidBy_Create>;
+  delete?: Maybe<TransactionsFields_paidBy_Delete>;
+  read?: Maybe<TransactionsFields_paidBy_Read>;
+  update?: Maybe<TransactionsFields_paidBy_Update>;
+};
+
+export type TransactionsFields_paidBy_Create = {
+  __typename?: 'TransactionsFields_paidBy_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsFields_paidBy_Delete = {
+  __typename?: 'TransactionsFields_paidBy_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsFields_paidBy_Read = {
+  __typename?: 'TransactionsFields_paidBy_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type TransactionsFields_paidBy_Update = {
+  __typename?: 'TransactionsFields_paidBy_Update';
   permission: Scalars['Boolean']['output'];
 };
 
@@ -27780,11 +28464,20 @@ export type mutationPayloadMcpApiKeyUpdate_PayloadMcpResourceInput = {
 };
 
 export type mutationPayloadMcpApiKeyUpdate_PayloadMcpToolInput = {
+  addTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  deleteTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  getBalances?: InputMaybe<Scalars['Boolean']['input']>;
+  getContext?: InputMaybe<Scalars['Boolean']['input']>;
   getCurrentUser?: InputMaybe<Scalars['Boolean']['input']>;
   getDashboardSummary?: InputMaybe<Scalars['Boolean']['input']>;
   getMonthlyCategories?: InputMaybe<Scalars['Boolean']['input']>;
   getMonthlyPeople?: InputMaybe<Scalars['Boolean']['input']>;
   getMonthlyTags?: InputMaybe<Scalars['Boolean']['input']>;
+  getOverview?: InputMaybe<Scalars['Boolean']['input']>;
+  searchTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  smsQueue?: InputMaybe<Scalars['Boolean']['input']>;
+  splitTransaction?: InputMaybe<Scalars['Boolean']['input']>;
+  updateTransactions?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type mutationPayloadMcpApiKeyUpdate_PeopleInput = {
@@ -27857,11 +28550,20 @@ export type mutationPayloadMcpApiKey_PayloadMcpResourceInput = {
 };
 
 export type mutationPayloadMcpApiKey_PayloadMcpToolInput = {
+  addTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  deleteTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  getBalances?: InputMaybe<Scalars['Boolean']['input']>;
+  getContext?: InputMaybe<Scalars['Boolean']['input']>;
   getCurrentUser?: InputMaybe<Scalars['Boolean']['input']>;
   getDashboardSummary?: InputMaybe<Scalars['Boolean']['input']>;
   getMonthlyCategories?: InputMaybe<Scalars['Boolean']['input']>;
   getMonthlyPeople?: InputMaybe<Scalars['Boolean']['input']>;
   getMonthlyTags?: InputMaybe<Scalars['Boolean']['input']>;
+  getOverview?: InputMaybe<Scalars['Boolean']['input']>;
+  searchTransactions?: InputMaybe<Scalars['Boolean']['input']>;
+  smsQueue?: InputMaybe<Scalars['Boolean']['input']>;
+  splitTransaction?: InputMaybe<Scalars['Boolean']['input']>;
+  updateTransactions?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type mutationPayloadMcpApiKey_PeopleInput = {
@@ -28069,6 +28771,7 @@ export type mutationTransactionInput = {
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   myShare?: InputMaybe<Scalars['Float']['input']>;
   note?: InputMaybe<Scalars['String']['input']>;
+  paidBy?: InputMaybe<Scalars['String']['input']>;
   person?: InputMaybe<Scalars['String']['input']>;
   shares?: InputMaybe<Array<InputMaybe<mutationTransaction_SharesInput>>>;
   source?: InputMaybe<Transaction_source_MutationInput>;
@@ -28113,6 +28816,7 @@ export type mutationTransactionUpdateInput = {
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   myShare?: InputMaybe<Scalars['Float']['input']>;
   note?: InputMaybe<Scalars['String']['input']>;
+  paidBy?: InputMaybe<Scalars['String']['input']>;
   person?: InputMaybe<Scalars['String']['input']>;
   shares?: InputMaybe<Array<InputMaybe<mutationTransactionUpdate_SharesInput>>>;
   source?: InputMaybe<TransactionUpdate_source_MutationInput>;
@@ -29083,9 +29787,9 @@ export type GetTimezonesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetTimezonesQuery = { __typename?: 'Query', timezones?: { __typename?: 'TimezonesResult', totalDocs?: number | null, docs?: Array<{ __typename?: 'Timezone', id: string, region: string, city: string, offset: string, label: string } | null> | null } | null };
 
-export type TransactionLinkTransactionFieldsFragment = { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } };
+export type TransactionLinkTransactionFieldsFragment = { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null };
 
-export type TransactionLinkFieldsFragment = { __typename?: 'TransactionLink', id: string, type: TransactionLink_type, note?: string | null, from: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } }, to: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } } };
+export type TransactionLinkFieldsFragment = { __typename?: 'TransactionLink', id: string, type: TransactionLink_type, note?: string | null, from: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null }, to: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null } };
 
 export type GetTransactionLinksQueryVariables = Exact<{
   where?: InputMaybe<TransactionLink_where>;
@@ -29093,14 +29797,14 @@ export type GetTransactionLinksQueryVariables = Exact<{
 }>;
 
 
-export type GetTransactionLinksQuery = { __typename?: 'Query', TransactionLinks?: { __typename?: 'TransactionLinks', totalDocs: number, docs: Array<{ __typename?: 'TransactionLink', id: string, type: TransactionLink_type, note?: string | null, from: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } }, to: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } } }> } | null };
+export type GetTransactionLinksQuery = { __typename?: 'Query', TransactionLinks?: { __typename?: 'TransactionLinks', totalDocs: number, docs: Array<{ __typename?: 'TransactionLink', id: string, type: TransactionLink_type, note?: string | null, from: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null }, to: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null } }> } | null };
 
 export type CreateTransactionLinkMutationVariables = Exact<{
   data: mutationTransactionLinkInput;
 }>;
 
 
-export type CreateTransactionLinkMutation = { __typename?: 'Mutation', createTransactionLink?: { __typename?: 'TransactionLink', id: string, type: TransactionLink_type, note?: string | null, from: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } }, to: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } } } | null };
+export type CreateTransactionLinkMutation = { __typename?: 'Mutation', createTransactionLink?: { __typename?: 'TransactionLink', id: string, type: TransactionLink_type, note?: string | null, from: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null }, to: { __typename?: 'Transaction', id: string, title: string, amount: string, type: Transaction_type, date: any, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null } | null } } | null };
 
 export type DeleteTransactionLinkMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -29119,7 +29823,7 @@ export type TransactionTagFieldsFragment = { __typename?: 'Tag', id: string, nam
 
 export type TransactionAttachmentFieldsFragment = { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null };
 
-export type TransactionFieldsFragment = { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null };
+export type TransactionFieldsFragment = { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null };
 
 export type GetTransactionsQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -29129,21 +29833,21 @@ export type GetTransactionsQueryVariables = Exact<{
 }>;
 
 
-export type GetTransactionsQuery = { __typename?: 'Query', Transactions?: { __typename?: 'Transactions', totalDocs: number, page: number, totalPages: number, hasNextPage: boolean, hasPrevPage: boolean, docs: Array<{ __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null }> } | null };
+export type GetTransactionsQuery = { __typename?: 'Query', Transactions?: { __typename?: 'Transactions', totalDocs: number, page: number, totalPages: number, hasNextPage: boolean, hasPrevPage: boolean, docs: Array<{ __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null }> } | null };
 
 export type GetTransactionQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetTransactionQuery = { __typename?: 'Query', Transaction?: { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null } | null };
+export type GetTransactionQuery = { __typename?: 'Query', Transaction?: { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null } | null };
 
 export type CreateTransactionMutationVariables = Exact<{
   data: mutationTransactionInput;
 }>;
 
 
-export type CreateTransactionMutation = { __typename?: 'Mutation', createTransaction?: { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null } | null };
+export type CreateTransactionMutation = { __typename?: 'Mutation', createTransaction?: { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null } | null };
 
 export type UpdateTransactionMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -29151,7 +29855,7 @@ export type UpdateTransactionMutationVariables = Exact<{
 }>;
 
 
-export type UpdateTransactionMutation = { __typename?: 'Mutation', updateTransaction?: { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null } | null };
+export type UpdateTransactionMutation = { __typename?: 'Mutation', updateTransaction?: { __typename?: 'Transaction', id: string, title: string, amount: string, date: any, type: Transaction_type, note?: string | null, isActive?: boolean | null, createdAt?: any | null, updatedAt?: any | null, myShare?: number | null, category: { __typename?: 'Category', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null, type: Category_type }, account?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, toAccount?: { __typename?: 'Account', id: string, name: string, icon: string, bgColor?: string | null, color?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null, shares?: Array<{ __typename?: 'Transaction_Shares', id?: string | null, amount?: string | null, person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null }> | null, tags?: Array<{ __typename?: 'Tag', id: string, name: string, icon: string, color?: string | null, bgColor?: string | null }> | null, attachments?: Array<{ __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null, mimeType?: string | null, filesize?: number | null, filename?: string | null, width?: number | null, height?: number | null }> | null } | null };
 
 export type DeleteTransactionMutationVariables = Exact<{
   id: Scalars['String']['input'];

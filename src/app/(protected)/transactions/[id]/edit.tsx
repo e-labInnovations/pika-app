@@ -251,7 +251,7 @@ export default function EditTransactionScreen() {
     date: new Date(tx.date),
     type: toTxType(tx.type),
     category: (tx.category as CategoryFieldsFragment | null) ?? null,
-    account: tx.account as AccountFieldsFragment,
+    account: (tx.account as AccountFieldsFragment | null) ?? null,
     toAccount: (tx.toAccount as AccountFieldsFragment | null) ?? null,
     person: (tx.person as PersonFieldsFragment | null) ?? null,
     shares: (tx.shares ?? [])

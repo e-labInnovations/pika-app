@@ -588,7 +588,8 @@ export default function TransactionDetailScreen() {
             </View>
           </View>
 
-          {/* ── Account(s) ── */}
+          {/* ── Account(s) — none when a friend paid ── */}
+          {tx.account && (
           <View
             className="rounded-2xl overflow-hidden"
             style={{ backgroundColor: C.surfaceMid }}
@@ -645,6 +646,7 @@ export default function TransactionDetailScreen() {
               </SectionBlock>
             )}
           </View>
+          )}
 
           {/* ── Person ── */}
           {tx.person && (

@@ -116,7 +116,7 @@ function TxRow({
           style={{ fontSize: 11, color: C.onSurfaceVariant, marginTop: 1 }}
           numberOfLines={1}
         >
-          {tx.account.name} ·{" "}
+          {tx.account ? `${tx.account.name} · ` : ""}
           {new Date(tx.date).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
