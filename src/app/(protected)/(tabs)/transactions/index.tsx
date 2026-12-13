@@ -141,7 +141,11 @@ function buildWhere(
         ...(names.categories.length ? [{ category: { in: names.categories } }] : []),
         ...(names.tags.length ? [{ tags: { in: names.tags } }] : []),
         ...(names.people.length
-          ? [{ person: { in: names.people } }, { shares__person: { in: names.people } }]
+          ? [
+              { person: { in: names.people } },
+              { shares__person: { in: names.people } },
+              { paidBy: { in: names.people } },
+            ]
           : []),
         ...(names.accounts.length
           ? [{ account: { in: names.accounts } }, { toAccount: { in: names.accounts } }]
@@ -161,8 +165,14 @@ function buildWhere(
     ands.push({ tags: { in: filter.tags } });
   }
   if (filter.people.length > 0) {
-    // A person filter also matches expenses they share
-    ands.push({ OR: [{ person: { in: filter.people } }, { shares__person: { in: filter.people } }] });
+    // A person filter also matches expenses they share or paid for you
+    ands.push({
+      OR: [
+        { person: { in: filter.people } },
+        { shares__person: { in: filter.people } },
+        { paidBy: { in: filter.people } },
+      ],
+    });
   }
   if (filter.accounts.length > 0) {
     ands.push({

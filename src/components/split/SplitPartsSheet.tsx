@@ -70,6 +70,7 @@ export function SplitPartsSheet({
   aiEnabled,
   onAI,
   onConfirm,
+  allowPerson = true,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -80,6 +81,8 @@ export function SplitPartsSheet({
   aiEnabled: boolean;
   onAI?: (text: string) => Promise<SmsPart[]>;
   onConfirm: (parts: SmsPart[]) => Promise<void>;
+  /** Off for a friend-paid expense: its parts have no person (the payer carries over) */
+  allowPerson?: boolean;
 }) {
   const C = useColors();
   const insets = useSafeAreaInsets();
@@ -235,6 +238,7 @@ export function SplitPartsSheet({
                         {tags.length ? tags.map((t) => t.name).join(", ") : "Tags"}
                       </Text>
                     </TouchableOpacity>
+                    {allowPerson && (
                     <TouchableOpacity onPress={() => setPicking({ key: r.key, what: "person" })} activeOpacity={0.8} className={`flex-1 ${chip}`} style={{ height: 34 }}>
                       <DynamicIcon name="user" size={13} color={C.onSurfaceVariant} />
                       <Text className="flex-1 text-[12px]" numberOfLines={1} style={{ color: person ? C.onSurface : C.onSurfaceVariant }}>
@@ -246,6 +250,7 @@ export function SplitPartsSheet({
                         </TouchableOpacity>
                       )}
                     </TouchableOpacity>
+                    )}
                   </View>
                   {isRest && <Text className="text-[11px] text-on-surface-variant">Gets the rest: {money(paise(parts[i].amount))}</Text>}
                 </View>

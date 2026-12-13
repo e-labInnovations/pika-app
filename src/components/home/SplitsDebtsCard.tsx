@@ -227,7 +227,7 @@ export function PersonDetailContent({
     where: {
       AND: [
         { date: { greater_than_equal: dateFrom, less_than_equal: dateTo } },
-        { person: { in: [person.id] } },
+        { OR: [{ person: { in: [person.id] } }, { paidBy: { in: [person.id] } }] },
       ],
     },
   });

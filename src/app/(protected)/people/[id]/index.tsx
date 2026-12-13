@@ -256,8 +256,8 @@ export default function PersonDetailScreen() {
   const { transactions: recentTx, loading: txLoading } = useGetTransactions({
     limit: 10,
     sort: "-date",
-    // Include expenses they share, not only ones tagged with them
-    where: { OR: [{ person: { in: [id] } }, { shares__person: { in: [id] } }] },
+    // Include expenses they share or paid for you, not only ones tagged with them
+    where: { OR: [{ person: { in: [id] } }, { shares__person: { in: [id] } }, { paidBy: { in: [id] } }] },
   });
 
   const balance = person?.balance ?? 0;
@@ -457,6 +457,23 @@ export default function PersonDetailScreen() {
             </TouchableOpacity>
           </View>
 
+          {/* They paid for something of yours (lunch, a ticket): you owe them */}
+          <TouchableOpacity
+            onPress={() =>
+              router.push({
+                pathname: "/add",
+                params: { paidById: id, type: "expense" },
+              })
+            }
+            activeOpacity={0.75}
+            className="flex-row items-center justify-center gap-2 py-3 rounded-2xl bg-surface-mid"
+          >
+            <DynamicIcon name="hand-coins" size={16} color={C.onSurface} />
+            <Text className="text-[14px] font-bold text-on-surface">
+              They paid for something
+            </Text>
+          </TouchableOpacity>
+
           {/* Owes you for: open shares of shared payments */}
           {openShares.length > 0 && (
             <View className="rounded-2xl overflow-hidden" style={{ backgroundColor: C.surfaceMid }}>
@@ -479,6 +496,19 @@ export default function PersonDetailScreen() {
                         {s.date ? new Date(s.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""}
                         {s.paid > 0 ? ` · ${fmt(s.paid)} of ${fmt(s.share)} paid` : ` · share ${fmt(s.share)}`}
                       </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() =>
+                        router.push({
+                          pathname: "/add",
+                          params: { paidById: id, type: "expense", linkTo: s.transaction },
+                        })
+                      }
+                      activeOpacity={0.75}
+                      className="px-3 py-2 rounded-xl bg-surface-high"
+                      accessibilityLabel="They paid for something of yours instead"
+                    >
+                      <Text className="text-[13px] font-bold text-on-surface">They paid</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => recordPayback(s.remaining, [s.transaction])}

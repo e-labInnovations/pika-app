@@ -42,9 +42,10 @@ export function TransactionSplitButton({ tx }: { tx: TransactionFieldsFragment }
             title: tx.title,
             category: tx.category?.id ?? null,
             tags: (tx.tags ?? []).map((t) => t.id),
-            person: tx.person?.id ?? null,
+            person: tx.paidBy ? null : (tx.person?.id ?? null),
           },
         ]}
+        allowPerson={!tx.paidBy}
         aiEnabled={aiEnabled}
         onAI={(text) => splitTransactionWithAI(tx.id, text)}
         onConfirm={async (parts) => {
