@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DynamicIcon } from "@/components/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { UserAvatar } from "@/components/UserAvatar";
+import { ShareBalanceSheet } from "@/components/people/ShareBalanceSheet";
 import { AccountAvatar } from "@/components/AccountAvatar";
 import { useFormatMoney } from "@/lib/format-currency";
 import {
@@ -264,6 +265,7 @@ export default function PersonDetailScreen() {
   const avatar = person?.avatar ?? null;
   // Shared payments they have not fully paid back, oldest first (computed by the backend)
   const openShares = (person?.openShares ?? []) as OpenShare[];
+  const [shareOpen, setShareOpen] = useState(false);
   const recordPayback = (amount: number, linkTo: string[]) =>
     router.push({
       pathname: "/add",
@@ -321,6 +323,16 @@ export default function PersonDetailScreen() {
           >
             {loading ? "Loading…" : (person?.name ?? "Person")}
           </Text>
+          {person && (
+            <TouchableOpacity
+              onPress={() => setShareOpen(true)}
+              activeOpacity={0.7}
+              accessibilityLabel={`Share balance with ${person.name}`}
+              className="w-9 h-9 rounded-full items-center justify-center bg-surface-mid"
+            >
+              <DynamicIcon name="share-2" size={17} color={C.onSurface} />
+            </TouchableOpacity>
+          )}
           {person && (
             <TouchableOpacity
               onPress={() => router.push(`/people/${id}/edit`)}
@@ -707,6 +719,15 @@ export default function PersonDetailScreen() {
           </TouchableOpacity>
         </ScrollView>
       ) : null}
+      {person && (
+        <ShareBalanceSheet
+          visible={shareOpen}
+          onClose={() => setShareOpen(false)}
+          person={{ id: String(person.id), name: person.name, avatarUrl: person.avatar?.url }}
+          balance={balance}
+          openShares={openShares}
+        />
+      )}
     </View>
   );
 }

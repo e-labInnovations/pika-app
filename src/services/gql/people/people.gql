@@ -55,3 +55,7 @@ mutation DeletePerson($id: String!) {
     id
   }
 }
+
+query PersonStatement($person: String!, $from: String, $to: String) {
+  personStatement(person: $person, from: $from, to: $to)
+}

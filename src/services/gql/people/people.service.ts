@@ -1,10 +1,11 @@
-import { useMutation, useQuery } from '@apollo/client/react';
+import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 import {
   GetPersonDocument,
   GetPeopleDocument,
   CreatePersonDocument,
   UpdatePersonDocument,
   DeletePersonDocument,
+  PersonStatementDocument,
   type PersonFieldsFragment,
   type GetPeopleQuery,
   type GetPeopleQueryVariables,
@@ -83,5 +84,18 @@ export const useDeletePerson = () => {
     data: data?.deletePerson,
     loading,
     error,
+  };
+};
+
+/** Fetches a person's statement for a date range (always fresh: it is shared with them). */
+export const usePersonStatement = () => {
+  const client = useApolloClient();
+  return async (person: string, from: string | null, to: string | null) => {
+    const { data } = await client.query({
+      query: PersonStatementDocument,
+      variables: { person, from, to },
+      fetchPolicy: 'network-only',
+    });
+    return (data?.personStatement ?? null) as import('../../../lib/person-share').PersonStatement | null;
   };
 };
