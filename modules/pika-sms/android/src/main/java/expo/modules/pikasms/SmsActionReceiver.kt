@@ -7,16 +7,16 @@ import androidx.core.app.RemoteInput
 import org.json.JSONObject
 
 /**
- * Reply / Add tapped on an SMS notification. Swaps the notification to "Sending…" right
- * away (otherwise the inline reply keeps spinning) and leaves the network call to
- * SmsActionWorker, which runs even if the app is closed.
+ * Reply / Add / a pick chip / Undo tapped on an SMS notification. Swaps the notification
+ * to "Sending…" right away (otherwise the inline reply keeps spinning) and leaves the
+ * network call to SmsActionWorker, which runs even if the app is closed.
  */
 class SmsActionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val smsId = intent.getStringExtra(EXTRA_ID) ?: return
     val summary = intent.getStringExtra(EXTRA_SUMMARY) ?: "{}"
-    val title = runCatching { JSONObject(summary) }.getOrNull()
-      ?.let { "${SmsNotifier.money(it)} · ${it.optString("title")}" } ?: "Bank SMS"
+    val parsed = runCatching { JSONObject(summary) }.getOrNull()
+    val title = parsed?.let { SmsNotifier.headline(it) } ?: "Bank SMS"
 
     when (intent.action) {
       ACTION_REPLY -> {
@@ -29,14 +29,28 @@ class SmsActionReceiver : BroadcastReceiver() {
         SmsNotifier.notifySending(context, smsId, title)
         SmsActionWorker.enqueue(context, SmsActionWorker.Action.CONFIRM, smsId, summary, null)
       }
+      ACTION_PICK -> {
+        val pick = intent.getStringExtra(EXTRA_PICK)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
+        val label = pick.optString("label").takeIf { it.isNotBlank() }
+          ?: pick.optJSONObject("category")?.optString("name").orEmpty()
+        SmsNotifier.notifySending(context, smsId, title, if (label.isNotBlank()) "Adding as $label…" else "Sending…")
+        SmsActionWorker.enqueue(context, SmsActionWorker.Action.PICK, smsId, summary, null, pick.toString())
+      }
+      ACTION_UNDO -> {
+        SmsNotifier.notifySending(context, smsId, title, "Undoing…")
+        SmsActionWorker.enqueue(context, SmsActionWorker.Action.UNDO, smsId, summary, null)
+      }
     }
   }
 
   companion object {
     const val ACTION_REPLY = "expo.modules.pikasms.REPLY"
     const val ACTION_CONFIRM = "expo.modules.pikasms.CONFIRM"
+    const val ACTION_PICK = "expo.modules.pikasms.PICK"
+    const val ACTION_UNDO = "expo.modules.pikasms.UNDO"
     const val EXTRA_ID = "smsId"
     const val EXTRA_SUMMARY = "summary"
+    const val EXTRA_PICK = "pick"
     const val KEY_REPLY = "reply_text"
   }
 }

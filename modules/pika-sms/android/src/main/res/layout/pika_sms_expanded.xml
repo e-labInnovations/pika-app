@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expanded card: the collapsed header, then date, person, tags, split, duplicate
+     warning, a status line and up to three one-tap picks. Ids match pika_sms_collapsed
+     so one fill routine serves both. Only RemoteViews-safe views (LinearLayout,
+     ImageView, TextView). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+      android:id="@+id/pika_tile"
+      android:layout_width="36dp"
+      android:layout_height="36dp"
+      android:scaleType="fitCenter" />
+
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="10dp"
+      android:layout_marginEnd="8dp"
+      android:layout_weight="1"
+      android:orientation="vertical">
+
+      <TextView
+        android:id="@+id/pika_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Compat.Notification.Title" />
+
+      <TextView
+        android:id="@+id/pika_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Compat.Notification.Info" />
+    </LinearLayout>
+
+    <TextView
+      android:id="@+id/pika_amount"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+      android:textSize="18sp"
+      android:textStyle="bold" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/pika_when"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:visibility="gone" />
+
+  <LinearLayout
+    android:id="@+id/pika_person_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:visibility="gone">
+
+    <ImageView
+      android:id="@+id/pika_avatar"
+      android:importantForAccessibility="no"
+      android:layout_width="20dp"
+      android:layout_height="20dp"
+      android:layout_marginEnd="6dp"
+      android:scaleType="fitCenter" />
+
+    <TextView
+      android:id="@+id/pika_person"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textAppearance="@style/TextAppearance.Compat.Notification"
+      android:textSize="13sp" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/pika_tags"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:visibility="gone" />
+
+  <TextView
+    android:id="@+id/pika_split"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:visibility="gone" />
+
+  <TextView
+    android:id="@+id/pika_duplicate"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:visibility="gone"
+    android:textColor="#F59E0B" />
+
+  <TextView
+    android:id="@+id/pika_status"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:visibility="gone" />
+
+  <LinearLayout
+    android:id="@+id/pika_picks"
+    android:baselineAligned="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="horizontal"
+    android:visibility="gone">
+
+    <LinearLayout
+      android:id="@+id/pika_pick1"
+      android:layout_width="0dp"
+      android:layout_height="32dp"
+      android:layout_marginEnd="6dp"
+      android:layout_weight="1"
+      android:background="@drawable/pika_sms_chip_bg"
+      android:gravity="center"
+      android:orientation="horizontal"
+      android:paddingStart="8dp"
+      android:paddingEnd="8dp"
+      android:visibility="gone">
+
+      <ImageView
+        android:id="@+id/pika_pick1_icon"
+        android:importantForAccessibility="no"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="6dp"
+        android:scaleType="fitCenter" />
+
+      <TextView
+        android:id="@+id/pika_pick1_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/pika_pick2"
+      android:layout_width="0dp"
+      android:layout_height="32dp"
+      android:layout_marginEnd="6dp"
+      android:layout_weight="1"
+      android:background="@drawable/pika_sms_chip_bg"
+      android:gravity="center"
+      android:orientation="horizontal"
+      android:paddingStart="8dp"
+      android:paddingEnd="8dp"
+      android:visibility="gone">
+
+      <ImageView
+        android:id="@+id/pika_pick2_icon"
+        android:importantForAccessibility="no"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="6dp"
+        android:scaleType="fitCenter" />
+
+      <TextView
+        android:id="@+id/pika_pick2_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:id="@+id/pika_pick3"
+      android:layout_width="0dp"
+      android:layout_height="32dp"
+      android:layout_marginEnd="0dp"
+      android:layout_weight="1"
+      android:background="@drawable/pika_sms_chip_bg"
+      android:gravity="center"
+      android:orientation="horizontal"
+      android:paddingStart="8dp"
+      android:paddingEnd="8dp"
+      android:visibility="gone">
+
+      <ImageView
+        android:id="@+id/pika_pick3_icon"
+        android:importantForAccessibility="no"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="6dp"
+        android:scaleType="fitCenter" />
+
+      <TextView
+        android:id="@+id/pika_pick3_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Compat.Notification"
+        android:textSize="13sp" />
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>
