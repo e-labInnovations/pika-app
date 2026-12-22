@@ -1,6 +1,12 @@
 package expo.modules.pikasms
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.provider.Telephony
 import androidx.core.content.ContextCompat
@@ -42,9 +48,33 @@ class PikaSmsModule : Module() {
         "senders" to store.senders,
         "queued" to store.queue().size,
         "lastInboxScan" to store.lastInboxScan.toDouble(),
+        "lastReceivedAt" to store.lastReceivedAt.toDouble(),
+        "lastUploadAt" to store.lastUploadAt.toDouble(),
+        "batteryUnrestricted" to batteryUnrestricted(),
         "canReceive" to granted(Manifest.permission.RECEIVE_SMS),
         "canRead" to granted(Manifest.permission.READ_SMS),
       )
+    }
+
+    /**
+     * Asks Android to leave Pika out of battery optimization (system dialog). Falls back
+     * to the app's settings page if the dialog isn't available.
+     */
+    Function("requestBatteryExemption") {
+      if (batteryUnrestricted()) return@Function true
+      val pkg = Uri.parse("package:${context.packageName}")
+      val activity = appContext.currentActivity
+      fun open(intent: Intent) =
+        (activity ?: context).startActivity(intent.apply { if (activity == null) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+      try {
+        @SuppressLint("BatteryLife")
+        val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+        open(ask)
+      } catch (e: ActivityNotFoundException) {
+        // Some OEM builds drop the dialog; the app's settings page has the battery option.
+        open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
+      }
+      false
     }
 
     /** Uploads whatever is queued, now (still waits for a network). */
@@ -89,6 +119,9 @@ class PikaSmsModule : Module() {
   companion object {
     private const val FIRST_SCAN_WINDOW_MS = 3L * 24 * 60 * 60 * 1000
   }
+
+  private fun batteryUnrestricted(): Boolean =
+    context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: false
 
   private fun granted(permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

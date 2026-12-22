@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
-import React, { useCallback, useState } from "react";
-import { Linking, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { AppState, Linking, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DynamicIcon } from "@/components/Icon";
 import { showAlert } from "@/components/ui/AlertDialog";
@@ -9,6 +9,7 @@ import {
   disableSmsCapture,
   enableSmsCapture,
   getSmsStatus,
+  requestBatteryExemption,
   rescanSms,
   smsCaptureAvailable,
 } from "@/lib/sms-capture";
@@ -51,6 +52,11 @@ export default function SmsSettingsScreen() {
 
   const reload = useCallback(() => setStatus(getSmsStatus()), []);
   useFocusEffect(reload);
+  // Back from the battery dialog or Android settings: show the new state.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (s) => s === "active" && reload());
+    return () => sub.remove();
+  }, [reload]);
 
   const toggle = async (on: boolean) => {
     setBusy(true);
@@ -74,6 +80,23 @@ export default function SmsSettingsScreen() {
       setBusy(false);
       reload();
     }
+  };
+
+  const allowBackground = () => {
+    if (requestBatteryExemption()) {
+      reload();
+      return;
+    }
+    showAlert({
+      title: "Keep Pika running",
+      message:
+        "Choose Allow in the dialog. On Xiaomi, Oppo, Vivo, Realme or OnePlus also turn on Autostart for Pika and set " +
+        "Battery to \"No restrictions\" in Android settings → Apps → Pika, or the phone still stops it in the background.",
+      buttons: [
+        { text: "App settings", onPress: () => Linking.openSettings() },
+        { text: "OK", style: "cancel" },
+      ],
+    });
   };
 
   const rescan = () => {
@@ -129,7 +152,19 @@ export default function SmsSettingsScreen() {
                 <Row label="Receive SMS permission" value={status.canReceive ? "Allowed" : "Not allowed"} />
                 <Row label="Read inbox permission" value={status.canRead ? "Allowed" : "Not allowed"} />
                 <Row label="Signed in" value={status.hasToken ? "Yes" : "No"} />
+                <Row
+                  label="Background battery"
+                  value={status.batteryUnrestricted ? "Unrestricted" : "Optimized (may block SMS)"}
+                />
                 <Row label="Waiting to upload" value={String(status.queued)} />
+                <Row
+                  label="Last caught in background"
+                  value={status.lastReceivedAt ? formatRelativeShort(new Date(status.lastReceivedAt)) : "Never"}
+                />
+                <Row
+                  label="Last uploaded"
+                  value={status.lastUploadAt ? formatRelativeShort(new Date(status.lastUploadAt)) : "Never"}
+                />
                 <Row
                   label="Inbox last checked"
                   value={status.lastInboxScan ? formatRelativeShort(new Date(status.lastInboxScan)) : "Never"}
@@ -150,6 +185,22 @@ export default function SmsSettingsScreen() {
                   <Text className="text-[14px] text-on-surface-variant">{total}</Text>
                   <DynamicIcon name="chevron-right" size={16} color={C.outlineVariant} />
                 </TouchableOpacity>
+                {!status.batteryUnrestricted && (
+                  <TouchableOpacity
+                    onPress={allowBackground}
+                    activeOpacity={0.75}
+                    className="flex-row items-center gap-3 rounded-2xl bg-surface-mid p-4"
+                  >
+                    <DynamicIcon name="battery-warning" size={18} color={C.primary} />
+                    <View className="flex-1">
+                      <Text className="text-[14px] font-semibold text-on-surface">Allow running in background</Text>
+                      <Text className="text-[12px] text-on-surface-variant leading-[17px]">
+                        Needed for a notification the moment a bank SMS arrives.
+                      </Text>
+                    </View>
+                    <DynamicIcon name="chevron-right" size={16} color={C.outlineVariant} />
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   onPress={rescan}
                   activeOpacity={0.75}

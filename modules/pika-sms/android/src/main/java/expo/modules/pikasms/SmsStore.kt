@@ -50,6 +50,16 @@ class SmsStore(context: Context) {
     get() = prefs.getLong("lastInboxScan", 0L)
     set(v) = prefs.edit().putLong("lastInboxScan", v).apply()
 
+  /** When the receiver last caught a bank SMS: 0 means it has never run in the background. */
+  var lastReceivedAt: Long
+    get() = prefs.getLong("lastReceivedAt", 0L)
+    set(v) = prefs.edit().putLong("lastReceivedAt", v).apply()
+
+  /** When the server last accepted an upload. */
+  var lastUploadAt: Long
+    get() = prefs.getLong("lastUploadAt", 0L)
+    set(v) = prefs.edit().putLong("lastUploadAt", v).apply()
+
   fun matchesSender(address: String?): Boolean {
     if (address.isNullOrBlank()) return false
     val a = address.uppercase()

@@ -7,8 +7,9 @@ import android.provider.Telephony
 
 /**
  * Receives every incoming SMS (even with the app closed), keeps the ones from bank
- * and wallet senders, queues them and schedules an upload. Does no network work
- * itself: a receiver only gets a few seconds.
+ * and wallet senders, queues them and uploads them straight away, so the suggestion
+ * notification follows the SMS within seconds. goAsync() keeps the process alive for
+ * the upload; whatever cannot be sent in that window goes to SmsUploadWorker.
  */
 class SmsReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -29,6 +30,24 @@ class SmsReceiver : BroadcastReceiver() {
     if (items.isEmpty()) return
 
     store.enqueue(items)
-    SmsUploadWorker.schedule(context)
+    store.lastReceivedAt = System.currentTimeMillis()
+
+    val pending = goAsync()
+    val app = context.applicationContext
+    Thread {
+      try {
+        // A background broadcast may run ~60 s; stay well inside that.
+        val outcome = runCatching { SmsUploader.upload(app, readTimeoutMs = UPLOAD_TIMEOUT_MS, waitMs = LOCK_WAIT_MS) }
+          .getOrDefault(SmsUploader.Outcome.RETRY)
+        if (outcome == SmsUploader.Outcome.RETRY) SmsUploadWorker.schedule(app)
+      } finally {
+        pending.finish()
+      }
+    }.start()
+  }
+
+  companion object {
+    private const val UPLOAD_TIMEOUT_MS = 35_000
+    private const val LOCK_WAIT_MS = 5_000L
   }
 }

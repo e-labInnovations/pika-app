@@ -56,6 +56,7 @@ export async function enableSmsCapture(): Promise<EnableResult> {
   PikaSms.configure({ enabled: true, apiUrl: API_URL, token, senders });
   PikaSms.scanInbox();
   PikaSms.syncNow();
+  PikaSms.requestBatteryExemption();
   return { ok: true };
 }
 
@@ -85,6 +86,15 @@ export function forgetSmsToken(): void {
   const status = PikaSms.getStatus();
   if (!status) return;
   PikaSms.configure({ enabled: status.enabled, apiUrl: API_URL, token: null, senders: status.senders });
+}
+
+/**
+ * Asks Android to stop optimizing Pika's battery use. Without it many phones
+ * (Xiaomi, Oppo, Vivo, Samsung…) stop the SMS receiver once the app is in the
+ * background, and SMS only show up after opening the app.
+ */
+export function requestBatteryExemption(): boolean {
+  return PikaSms.requestBatteryExemption();
 }
 
 /** Re-reads SMS from the last `days` days (e.g. after fixing an account's SMS identifiers). */

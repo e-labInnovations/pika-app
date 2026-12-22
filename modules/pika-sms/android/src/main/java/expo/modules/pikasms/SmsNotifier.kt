@@ -24,7 +24,12 @@ import org.json.JSONObject
  */
 @SuppressLint("MissingPermission")
 object SmsNotifier {
-  private const val CHANNEL = "sms_capture"
+  // High importance, so a suggestion pops up over the screen. A channel's importance
+  // can't be raised after creation, hence a new id; the old one is deleted.
+  private const val CHANNEL = "sms_capture_alerts"
+  private const val OLD_CHANNEL = "sms_capture"
+  private const val SYNC_CHANNEL = "sms_capture_sync"
+  const val SYNCING_ID = 41_002
   private const val SIGNED_OUT_ID = 41_000
   private const val SUMMARY_ID = 41_001
   private const val MAX_SEPARATE = 3
@@ -78,6 +83,22 @@ object SmsNotifier {
       notificationId(smsId),
       base(context, title, "Sending…", "pika://sms/$smsId").setOnlyAlertOnce(true).setSilent(true).build(),
     )
+  }
+
+  /** Shown only while an expedited upload runs as a foreground service (Android 11 and older). */
+  fun syncing(context: Context): android.app.Notification {
+    if (Build.VERSION.SDK_INT >= 26) {
+      val nm = context.getSystemService(NotificationManager::class.java)
+      if (nm.getNotificationChannel(SYNC_CHANNEL) == null) {
+        nm.createNotificationChannel(NotificationChannel(SYNC_CHANNEL, "Bank SMS sync", NotificationManager.IMPORTANCE_MIN))
+      }
+    }
+    return NotificationCompat.Builder(context, SYNC_CHANNEL)
+      .setSmallIcon(smallIcon(context))
+      .setContentTitle("Syncing bank SMS")
+      .setPriority(NotificationCompat.PRIORITY_MIN)
+      .setSilent(true)
+      .build()
   }
 
   fun cancel(context: Context, smsId: String) = NotificationManagerCompat.from(context).cancel(notificationId(smsId))
@@ -143,7 +164,8 @@ object SmsNotifier {
       .setContentText(text)
       .setContentIntent(pi)
       .setAutoCancel(true)
-      .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+      .setPriority(NotificationCompat.PRIORITY_HIGH)
+      .setCategory(NotificationCompat.CATEGORY_MESSAGE)
   }
 
   // expo-notifications generates `notification_icon` from app.config; fall back to the launcher icon.
@@ -159,9 +181,10 @@ object SmsNotifier {
   private fun ensureChannel(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val nm = context.getSystemService(NotificationManager::class.java)
+    if (nm.getNotificationChannel(OLD_CHANNEL) != null) nm.deleteNotificationChannel(OLD_CHANNEL)
     if (nm.getNotificationChannel(CHANNEL) == null) {
       nm.createNotificationChannel(
-        NotificationChannel(CHANNEL, "Bank SMS", NotificationManager.IMPORTANCE_DEFAULT).apply {
+        NotificationChannel(CHANNEL, "Bank SMS", NotificationManager.IMPORTANCE_HIGH).apply {
           description = "New transactions read from bank and wallet SMS"
         },
       )

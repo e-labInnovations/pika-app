@@ -1,8 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.RECEIVE_SMS" />
   <uses-permission android:name="android.permission.READ_SMS" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Ask once to leave Pika out of battery optimization, so OEM battery managers don't
+       stop the SMS receiver. Fine for a sideloaded APK; Play would question it. -->
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+  <!-- Expedited upload runs as a short data-sync foreground service below Android 12. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
   <application>
     <!-- BROADCAST_SMS: only the system may deliver SMS_RECEIVED to us. -->
@@ -18,5 +25,10 @@
     <receiver
       android:name=".SmsActionReceiver"
       android:exported="false" />
+    <!-- WorkManager's foreground service needs its type declared on Android 14+. -->
+    <service
+      android:name="androidx.work.impl.foreground.SystemForegroundService"
+      android:foregroundServiceType="dataSync"
+      tools:node="merge" />
   </application>
 </manifest>
