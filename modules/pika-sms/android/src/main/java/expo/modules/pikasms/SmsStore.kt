@@ -60,10 +60,24 @@ class SmsStore(context: Context) {
     get() = prefs.getLong("lastUploadAt", 0L)
     set(v) = prefs.edit().putLong("lastUploadAt", v).apply()
 
+  /** Forward "money received" notifications from Google Pay / PhonePe (UpiNotificationListener). */
+  var upiAppsEnabled: Boolean
+    get() = prefs.getBoolean("upiAppsEnabled", false)
+    set(v) = prefs.edit().putBoolean("upiAppsEnabled", v).apply()
+
+  /** When the listener last forwarded a UPI app notification; 0 = never. */
+  var lastUpiAt: Long
+    get() = prefs.getLong("lastUpiAt", 0L)
+    set(v) = prefs.edit().putLong("lastUpiAt", v).apply()
+
   fun matchesSender(address: String?): Boolean {
     if (address.isNullOrBlank()) return false
     val a = address.uppercase()
-    return senders.any { a.contains(it.uppercase()) }
+    // The listener's pseudo-senders match only exactly and only with the switch on; as a
+    // substring they'd pull in real SMS like "VM-GPAYIN" (OTPs, promos) that the server ignores.
+    val upi = UpiNotificationListener.PACKAGES.values
+    if (a in upi) return upiAppsEnabled
+    return senders.any { s -> s.uppercase().let { p -> p !in upi && a.contains(p) } }
   }
 
   @Synchronized

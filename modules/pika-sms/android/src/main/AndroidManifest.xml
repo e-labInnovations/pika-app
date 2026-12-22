@@ -25,6 +25,17 @@
     <receiver
       android:name=".SmsActionReceiver"
       android:exported="false" />
+    <!-- Reads Google Pay / PhonePe "money received" notifications once the user grants
+         notification access; only the system can bind it. -->
+    <service
+      android:name=".UpiNotificationListener"
+      android:label="Pika UPI payments"
+      android:exported="true"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
     <!-- WorkManager's foreground service needs its type declared on Android 14+. -->
     <service
       android:name="androidx.work.impl.foreground.SystemForegroundService"

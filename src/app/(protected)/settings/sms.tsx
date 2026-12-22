@@ -9,8 +9,10 @@ import {
   disableSmsCapture,
   enableSmsCapture,
   getSmsStatus,
+  openNotificationAccess,
   requestBatteryExemption,
   rescanSms,
+  setUpiAppsEnabled,
   smsCaptureAvailable,
 } from "@/lib/sms-capture";
 import { usePendingSms } from "@/services/gql/sms/sms.service";
@@ -97,6 +99,29 @@ export default function SmsSettingsScreen() {
         { text: "OK", style: "cancel" },
       ],
     });
+  };
+
+  const askNotificationAccess = () => {
+    if (openNotificationAccess()) {
+      reload();
+      return;
+    }
+    showAlert({
+      title: "Allow notification access",
+      message:
+        "Turn Pika on in the list that opens. If Android says it's a restricted setting, open Android settings → " +
+        "Apps → Pika → ⋮ (top right) → Allow restricted settings, then come back and try again.",
+      buttons: [
+        { text: "App settings", onPress: () => Linking.openSettings() },
+        { text: "OK", style: "cancel" },
+      ],
+    });
+  };
+
+  const toggleUpiApps = (on: boolean) => {
+    setUpiAppsEnabled(on);
+    reload();
+    if (on && !status?.notificationAccess) askNotificationAccess();
   };
 
   const rescan = () => {
@@ -209,6 +234,53 @@ export default function SmsSettingsScreen() {
                   <DynamicIcon name="refresh-cw" size={18} color={C.primary} />
                   <Text className="flex-1 text-[14px] font-semibold text-on-surface">Check last 7 days again</Text>
                 </TouchableOpacity>
+              </View>
+            )}
+
+            {status?.enabled && (
+              <View className="rounded-2xl bg-surface-mid overflow-hidden">
+                <View className="flex-row items-center gap-3 p-4">
+                  <View className="flex-1">
+                    <Text className="text-[15px] font-semibold text-on-surface">
+                      UPI app payments (Google Pay, PhonePe)
+                    </Text>
+                    <Text className="text-[12px] text-on-surface-variant leading-[17px]">
+                      Money received over UPI often comes with no bank SMS. Pika reads Google Pay and PhonePe
+                      notifications on this phone and sends only the &quot;money received&quot; ones to your Pika
+                      server. Other notifications never leave the phone.
+                    </Text>
+                  </View>
+                  <Switch value={!!status.upiAppsEnabled} onValueChange={toggleUpiApps} />
+                </View>
+                {status.upiAppsEnabled && (
+                  <>
+                    <Row label="Notification access" value={status.notificationAccess ? "Allowed" : "Not allowed"} />
+                    <Row
+                      label="Last payment caught"
+                      value={status.lastUpiAt ? formatRelativeShort(new Date(status.lastUpiAt)) : "Never"}
+                    />
+                    {!status.notificationAccess && (
+                      <TouchableOpacity
+                        onPress={askNotificationAccess}
+                        activeOpacity={0.75}
+                        className="flex-row items-center gap-3 px-4 py-3"
+                      >
+                        <DynamicIcon name="bell-ring" size={18} color={C.primary} />
+                        <View className="flex-1">
+                          <Text className="text-[14px] font-semibold text-on-surface">Allow notification access</Text>
+                          <Text className="text-[12px] text-on-surface-variant leading-[17px]">
+                            Needed to see Google Pay and PhonePe payments.
+                          </Text>
+                        </View>
+                        <DynamicIcon name="chevron-right" size={16} color={C.outlineVariant} />
+                      </TouchableOpacity>
+                    )}
+                    <Text className="text-[12px] text-on-surface-variant leading-[17px] px-4 pb-4">
+                      Add gpay or phonepe to the SMS identifiers of the account these payments land in
+                      (Settings → Accounts → edit).
+                    </Text>
+                  </>
+                )}
               </View>
             )}
 

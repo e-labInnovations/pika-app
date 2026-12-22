@@ -3,12 +3,16 @@ package expo.modules.pikasms
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
+import android.service.notification.NotificationListenerService
 import android.provider.Settings
 import android.content.pm.PackageManager
 import android.provider.Telephony
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -53,6 +57,9 @@ class PikaSmsModule : Module() {
         "batteryUnrestricted" to batteryUnrestricted(),
         "canReceive" to granted(Manifest.permission.RECEIVE_SMS),
         "canRead" to granted(Manifest.permission.READ_SMS),
+        "upiAppsEnabled" to store.upiAppsEnabled,
+        "notificationAccess" to notificationAccess(),
+        "lastUpiAt" to store.lastUpiAt.toDouble(),
       )
     }
 
@@ -75,6 +82,44 @@ class PikaSmsModule : Module() {
         open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
       }
       false
+    }
+
+    /**
+     * Opens Android's notification access screen: Pika's own toggle on Android 11+,
+     * else the list of apps. Returns true if access is already granted.
+     */
+    Function("openNotificationAccess") {
+      if (notificationAccess()) return@Function true
+      val activity = appContext.currentActivity
+      fun open(intent: Intent) =
+        (activity ?: context).startActivity(intent.apply { if (activity == null) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
+      val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          open(
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+              .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listenerComponent().flattenToString()),
+          )
+        } else {
+          open(list)
+        }
+      } catch (e: ActivityNotFoundException) {
+        try {
+          open(list)
+        } catch (e2: ActivityNotFoundException) {
+          open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+        }
+      }
+      false
+    }
+
+    /** Switches forwarding of Google Pay / PhonePe "money received" notifications. */
+    Function("setUpiAppsEnabled") { enabled: Boolean ->
+      store.upiAppsEnabled = enabled
+      // Android may have unbound the listener (it was idle, or the app was updated); ask again.
+      if (enabled && notificationAccess()) {
+        runCatching { NotificationListenerService.requestRebind(listenerComponent()) }
+      }
     }
 
     /** Uploads whatever is queued, now (still waits for a network). */
@@ -122,6 +167,11 @@ class PikaSmsModule : Module() {
 
   private fun batteryUnrestricted(): Boolean =
     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: false
+
+  private fun listenerComponent() = ComponentName(context, UpiNotificationListener::class.java)
+
+  private fun notificationAccess(): Boolean =
+    NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
   private fun granted(permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

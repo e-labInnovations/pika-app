@@ -22,6 +22,12 @@ export type SmsStatus = {
   batteryUnrestricted: boolean;
   canReceive: boolean;
   canRead: boolean;
+  /** Forwarding of Google Pay / PhonePe "money received" notifications is switched on. */
+  upiAppsEnabled: boolean;
+  /** Pika has notification access, so its UPI app listener can run. */
+  notificationAccess: boolean;
+  /** When a UPI app notification was last forwarded; 0 = never. */
+  lastUpiAt: number;
 };
 
 type Native = {
@@ -30,6 +36,8 @@ type Native = {
   syncNow(): void;
   scanInbox(sinceMs?: number | null): number;
   requestBatteryExemption(): boolean;
+  openNotificationAccess(): boolean;
+  setUpiAppsEnabled(enabled: boolean): void;
 };
 
 /** Android-only native module; null on iOS/web and in Expo Go. */
@@ -43,4 +51,7 @@ export const PikaSms = {
   scanInbox: (sinceMs?: number | null): number => native?.scanInbox(sinceMs ?? null) ?? 0,
   /** Opens Android's "stop optimizing battery usage?" dialog; true if already exempt. */
   requestBatteryExemption: (): boolean => native?.requestBatteryExemption() ?? false,
+  /** Opens Android's notification access screen; true if Pika already has access. */
+  openNotificationAccess: (): boolean => native?.openNotificationAccess() ?? false,
+  setUpiAppsEnabled: (enabled: boolean) => native?.setUpiAppsEnabled(enabled),
 };

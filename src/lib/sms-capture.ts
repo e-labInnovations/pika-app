@@ -97,6 +97,20 @@ export function requestBatteryExemption(): boolean {
   return PikaSms.requestBatteryExemption();
 }
 
+/**
+ * Google Pay / PhonePe "money received" notifications. Incoming UPI often comes with no
+ * bank SMS, so Pika reads those two apps' notifications (needs notification access)
+ * and forwards only the ones with an amount received; it uploads through SMS capture.
+ */
+export function setUpiAppsEnabled(enabled: boolean): void {
+  PikaSms.setUpiAppsEnabled(enabled);
+}
+
+/** Opens Android's notification access screen; true if Pika already has access. */
+export function openNotificationAccess(): boolean {
+  return PikaSms.openNotificationAccess();
+}
+
 /** Re-reads SMS from the last `days` days (e.g. after fixing an account's SMS identifiers). */
 export function rescanSms(days: number): number {
   const added = PikaSms.scanInbox(Date.now() - days * 24 * 60 * 60 * 1000);
