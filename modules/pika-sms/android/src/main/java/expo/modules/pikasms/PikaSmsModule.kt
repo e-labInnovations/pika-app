@@ -11,7 +11,6 @@ import android.os.PowerManager
 import android.service.notification.NotificationListenerService
 import android.provider.Settings
 import android.content.pm.PackageManager
-import android.provider.Telephony
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import expo.modules.kotlin.modules.Module
@@ -134,35 +133,10 @@ class PikaSmsModule : Module() {
      * were newly queued.
      */
     Function("scanInbox") { sinceMs: Double? ->
-      if (!granted(Manifest.permission.READ_SMS)) return@Function 0
-      val now = System.currentTimeMillis()
-      // First scan ever: only the last few days, never the whole inbox.
-      val since = sinceMs?.toLong() ?: store.lastInboxScan.takeIf { it > 0 } ?: (now - FIRST_SCAN_WINDOW_MS)
-      val found = mutableListOf<QueuedSms>()
-      context.contentResolver.query(
-        Telephony.Sms.Inbox.CONTENT_URI,
-        arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
-        "${Telephony.Sms.DATE} > ?",
-        arrayOf(since.toString()),
-        "${Telephony.Sms.DATE} ASC",
-      )?.use { c ->
-        while (c.moveToNext()) {
-          val sender = c.getString(0) ?: continue
-          if (!store.matchesSender(sender)) continue
-          val body = c.getString(1) ?: continue
-          val at = c.getLong(2)
-          found.add(QueuedSms(QueuedSms.keyFor(sender, body, at), sender, body, at))
-        }
-      }
-      store.lastInboxScan = now
-      val added = store.enqueue(found)
+      val added = InboxScanner.scan(context, sinceMs?.toLong())
       if (added > 0) SmsUploadWorker.schedule(context)
       added
     }
-  }
-
-  companion object {
-    private const val FIRST_SCAN_WINDOW_MS = 3L * 24 * 60 * 60 * 1000
   }
 
   private fun batteryUnrestricted(): Boolean =

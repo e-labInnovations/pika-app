@@ -3,6 +3,9 @@ package expo.modules.pikasms
 import android.app.Notification
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import org.json.JSONArray
@@ -20,12 +23,17 @@ class UpiNotificationListener : NotificationListenerService() {
 
   override fun onNotificationPosted(sbn: StatusBarNotification?) {
     if (sbn == null) return
+    if (isMessagesApp(applicationContext, sbn.packageName)) {
+      scheduleInboxScan(applicationContext)
+      return
+    }
     runCatching { handle(applicationContext, sbn) }
   }
 
-  /** (Re)bound after a reboot or process death: pick up credits still in the shade. */
+  /** (Re)bound after a reboot or process death: pick up SMS and credits missed meanwhile. */
   override fun onListenerConnected() {
     val app = applicationContext
+    scheduleInboxScan(app)
     val store = SmsStore(app)
     if (!store.enabled || !store.upiAppsEnabled) return
     val active = runCatching { activeNotifications }.getOrNull() ?: return
@@ -51,6 +59,51 @@ class UpiNotificationListener : NotificationListenerService() {
     private const val SEEN_MAX = 200
     private const val UPLOAD_TIMEOUT_MS = 35_000
     private const val LOCK_WAIT_MS = 5_000L
+
+    /** Messages apps that post a notification per incoming SMS, besides the default one. */
+    private val MESSAGES_APPS = setOf(
+      "com.google.android.apps.messaging",
+      "com.android.mms",
+      "com.samsung.android.messaging",
+      "com.oneplus.mms",
+      "com.coloros.mms",
+      "com.android.messaging",
+    )
+
+    private const val SCAN_DELAY_MS = 2_000L
+    private val main = Handler(Looper.getMainLooper())
+    private val scanTask = Runnable { scanAndUpload() }
+    private var appContext: Context? = null
+
+    private fun isMessagesApp(context: Context, pkg: String): Boolean =
+      pkg in MESSAGES_APPS || pkg == runCatching { Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
+
+    /**
+     * A messages-app notification means an SMS just arrived. Its text is never read:
+     * it only triggers the inbox catch-up, which keeps bank senders only. This works
+     * on phones that stop the SMS receiver after a swipe from recents, because Android
+     * keeps a notification listener bound. Debounced: the SMS may land in the inbox a
+     * moment after its notification, and a burst needs one scan.
+     */
+    fun scheduleInboxScan(context: Context) {
+      if (!SmsStore(context).enabled) return
+      appContext = context.applicationContext
+      main.removeCallbacks(scanTask)
+      main.postDelayed(scanTask, SCAN_DELAY_MS)
+    }
+
+    private fun scanAndUpload() {
+      val context = appContext ?: return
+      Thread {
+        val added = runCatching { InboxScanner.scan(context) }.getOrDefault(0)
+        if (added <= 0) return@Thread
+        val store = SmsStore(context)
+        store.lastReceivedAt = System.currentTimeMillis()
+        val outcome = runCatching { SmsUploader.upload(context, readTimeoutMs = UPLOAD_TIMEOUT_MS, waitMs = LOCK_WAIT_MS) }
+          .getOrDefault(SmsUploader.Outcome.RETRY)
+        if (outcome == SmsUploader.Outcome.RETRY) SmsUploadWorker.schedule(context)
+      }.start()
+    }
 
     /** `when` unless it's unset or implausible (more than a minute after, or a week before, posting). */
     fun stableTime(whenMs: Long, postTime: Long): Long =

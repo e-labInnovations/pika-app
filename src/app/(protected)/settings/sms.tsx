@@ -226,6 +226,23 @@ export default function SmsSettingsScreen() {
                     <DynamicIcon name="chevron-right" size={16} color={C.outlineVariant} />
                   </TouchableOpacity>
                 )}
+                {!status.notificationAccess && (
+                  <TouchableOpacity
+                    onPress={askNotificationAccess}
+                    activeOpacity={0.75}
+                    className="flex-row items-center gap-3 rounded-2xl bg-surface-mid p-4"
+                  >
+                    <DynamicIcon name="bell-ring" size={18} color={C.primary} />
+                    <View className="flex-1">
+                      <Text className="text-[14px] font-semibold text-on-surface">Allow notification access</Text>
+                      <Text className="text-[12px] text-on-surface-variant leading-[17px]">
+                        Catches bank SMS even after Pika is swiped away from recent apps. Only the arrival of a
+                        message is noticed; Pika then reads bank SMS from the inbox as usual.
+                      </Text>
+                    </View>
+                    <DynamicIcon name="chevron-right" size={16} color={C.outlineVariant} />
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   onPress={rescan}
                   activeOpacity={0.75}
