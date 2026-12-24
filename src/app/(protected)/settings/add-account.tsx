@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import { mergeIdentifiers, SmsIdentifierSheet } from "@/components/account/SmsIdentifierSheet";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
@@ -33,6 +34,7 @@ export default function AddAccountScreen() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [smsIdentifiers, setSmsIdentifiers] = useState("");
+  const [smsSheet, setSmsSheet] = useState(false);
   const [icon, setIcon] = useState("wallet");
   const [bgColor, setBgColor] = useState("#f59e0b");
   const [color, setColor] = useState("#ffffff");
@@ -215,6 +217,20 @@ export default function AddAccountScreen() {
           <Text className="px-4 pb-3 text-[11px] text-on-surface-variant">
             How bank SMS name this account: number endings and keywords, comma separated.
           </Text>
+          <TouchableOpacity
+            onPress={() => setSmsSheet(true)}
+            activeOpacity={0.75}
+            className="flex-row items-center gap-2 border-t border-outline-variant/30 px-4 py-3"
+          >
+            <DynamicIcon name="message-square-text" size={16} color={C.primary} />
+            <Text className="flex-1 text-[14px] font-semibold" style={{ color: C.primary }}>Add from an SMS</Text>
+          </TouchableOpacity>
+          <SmsIdentifierSheet
+            visible={smsSheet}
+            accountId={undefined}
+            onClose={() => setSmsSheet(false)}
+            onAdd={(found) => setSmsIdentifiers((cur) => mergeIdentifiers(cur, found))}
+          />
         </View>
 
         {/* Appearance */}

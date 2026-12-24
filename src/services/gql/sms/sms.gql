@@ -104,3 +104,7 @@ mutation SplitTransaction($id: String!, $parts: SmsConfirmOverrides!) {
 mutation SplitTransactionWithAI($id: String!, $text: String) {
   splitTransactionWithAI(id: $id, text: $text)
 }
+
+query SmsIdentify($body: String!, $account: String) {
+  smsIdentify(body: $body, account: $account)
+}
