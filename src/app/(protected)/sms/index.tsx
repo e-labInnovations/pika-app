@@ -64,7 +64,7 @@ function SmsCard({
         >
           <Text className="text-[13px] font-semibold text-on-surface-variant">Dismiss</Text>
         </TouchableOpacity>
-        <SmsRefineButton smsId={sms.id} disabled={busy} className="px-3 py-2 rounded-xl items-center justify-center" />
+        <SmsRefineButton smsId={sms.id} sms={sms} disabled={busy} className="px-3 py-2 rounded-xl items-center justify-center" />
         <View className="flex-1" />
         <TouchableOpacity
           onPress={onEdit}

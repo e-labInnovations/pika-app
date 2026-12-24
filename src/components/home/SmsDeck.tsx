@@ -62,7 +62,7 @@ function DeckCard({
             >
               <DynamicIcon name="x" size={16} color={C.onSurfaceVariant} />
             </TouchableOpacity>
-            <SmsRefineButton smsId={sms.id} disabled={busy} />
+            <SmsRefineButton smsId={sms.id} sms={sms} disabled={busy} />
             <TouchableOpacity
               onPress={edit}
               disabled={busy}
