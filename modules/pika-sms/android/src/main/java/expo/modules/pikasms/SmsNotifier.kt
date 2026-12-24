@@ -37,8 +37,9 @@ import java.util.TimeZone
 /**
  * "−₹45.00 · Hotel Akshay" as a card that looks like the transaction in the app:
  * category tile, title, category · account and the amount; expanded adds date, person,
- * tags, split, a duplicate warning and up to three one-tap picks. Reply describes it in
- * words, Add confirms a complete suggestion, Undo reverses an auto-confirm. A summary
+ * tags, split, duplicate and unusual-amount warnings and up to three one-tap picks.
+ * Reply describes it in words, Add confirms a complete suggestion, Undo reverses an
+ * auto-confirm. A summary
  * from an older server (no `date` / `currency`) gets the plain notification. Every
  * notify() is behind canNotify(), hence the MissingPermission suppression.
  */
@@ -53,6 +54,8 @@ object SmsNotifier {
   private const val SIGNED_OUT_ID = 41_000
   private const val SUMMARY_ID = 41_001
   private const val AUTO_SUMMARY_ID = 41_003
+  private const val DIGEST_ID = 41_004
+  private const val MAX_DIGEST_LINES = 5
   private const val MAX_SEPARATE = 3
   private const val MAX_INBOX_LINES = 6
   private const val MAX_PICKS = 3
@@ -165,6 +168,102 @@ object SmsNotifier {
   }
 
   fun cancel(context: Context, smsId: String) = NotificationManagerCompat.from(context).cancel(notificationId(smsId))
+
+  /**
+   * The evening digest: "4 bank SMS to review · ₹1,250.00", the newest five as lines,
+   * and "Add all N" when some are complete.
+   */
+  fun notifyDigest(context: Context, digest: JSONObject) {
+    if (!canNotify(context)) return
+    ensureChannel(context)
+    val pending = digest.optInt("pending")
+    val complete = digest.optInt("complete").coerceAtMost(pending)
+    val currency = str(digest, "currency")
+    val total = str(digest, "total")
+    val title = "$pending bank SMS to review" +
+      (if (total != null && (decimal(total)?.signum() ?: 0) != 0) " · ${amount(total, currency)}" else "")
+    val text = if (complete > 0) "$complete ready to add. Tap to review" else "Tap to review them in Pika"
+
+    val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
+    val items = digest.optJSONArray("items") ?: JSONArray()
+    var lines = 0
+    for (i in 0 until items.length()) {
+      if (lines >= MAX_DIGEST_LINES) break
+      val item = items.optJSONObject(i) ?: continue
+      style.addLine(headline(JSONObject(item.toString()).put("currency", currency ?: JSONObject.NULL)))
+      lines++
+    }
+    if (pending > lines && lines > 0) style.setSummaryText("+${pending - lines} more")
+
+    val builder = base(context, title, text).setStyle(style).setNumber(pending)
+    if (complete > 0) {
+      val intent = Intent(context, SmsActionReceiver::class.java)
+        .setAction(SmsActionReceiver.ACTION_CONFIRM_ALL)
+        .putExtra(SmsActionReceiver.EXTRA_PENDING, pending)
+        .putExtra(SmsActionReceiver.EXTRA_COMPLETE, complete)
+      val pi = PendingIntent.getBroadcast(context, DIGEST_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      builder.addAction(NotificationCompat.Action.Builder(0, "Add all $complete", pi).build())
+    }
+    builder.addAction(openAction(context, "pika://sms"))
+    NotificationManagerCompat.from(context).notify(DIGEST_ID, builder.build())
+  }
+
+  fun notifyDigestSending(context: Context, text: String) {
+    if (!canNotify(context)) return
+    ensureChannel(context)
+    NotificationManagerCompat.from(context).notify(
+      DIGEST_ID,
+      base(context, "Bank SMS", text).setOnlyAlertOnce(true).setSilent(true).build(),
+    )
+  }
+
+  fun notifyDigestResult(context: Context, title: String, text: String) {
+    if (!canNotify(context)) return
+    ensureChannel(context)
+    NotificationManagerCompat.from(context).notify(DIGEST_ID, base(context, title, text).setOnlyAlertOnce(true).build())
+  }
+
+  /** After "Add all": "Added 3" and, when some are still pending, "2 need a look". */
+  fun notifyConfirmedAll(context: Context, confirmed: Int, failed: Int, pending: Int) {
+    val left = (pending - confirmed).coerceAtLeast(failed)
+    when {
+      confirmed > 0 -> notifyDigestResult(
+        context, "Added $confirmed",
+        if (left > 0) "$left need a look. Tap to review" else "All caught up",
+      )
+      failed > 0 -> notifyDigestResult(context, "Couldn't add them", "Tap to review them in Pika")
+      // Already confirmed elsewhere since the digest.
+      else -> notifyDigestResult(context, "Nothing left to add", if (left > 0) "$left need a look. Tap to review" else "All caught up")
+    }
+  }
+
+  fun cancelDigest(context: Context) = NotificationManagerCompat.from(context).cancel(DIGEST_ID)
+
+  /**
+   * "HDFC: Pika is off by ₹120.00" for each account the server found out of step with the
+   * bank's balance in the SMS. Each (account, asOf) notifies once; Home has the details.
+   */
+  fun notifyBalanceAlerts(context: Context, alerts: JSONArray?, currency: String?) {
+    if (alerts == null || alerts.length() == 0 || !canNotify(context)) return
+    ensureChannel(context)
+    val store = SmsStore(context)
+    val nm = NotificationManagerCompat.from(context)
+    for (i in 0 until alerts.length()) {
+      val alert = alerts.optJSONObject(i) ?: continue
+      val account = alert.optJSONObject("account") ?: continue
+      val accountId = str(account, "id") ?: continue
+      val name = str(account, "name") ?: "Account"
+      val key = str(alert, "asOf") ?: str(alert, "bankBalance") ?: continue
+      if (store.lastBalanceAlert(accountId) == key) continue
+      val title = "$name: Pika is off by ${amount(str(alert, "difference"), currency)}"
+      val text = "Bank ${signed(str(alert, "bankBalance"), currency)} · Pika ${signed(str(alert, "pikaBalance"), currency)}. Tap to find it."
+      nm.notify(
+        "balance:$accountId".hashCode(),
+        base(context, title, text, "pika://").setStyle(NotificationCompat.BigTextStyle().bigText(text)).build(),
+      )
+      store.setLastBalanceAlert(accountId, key)
+    }
+  }
 
   fun notifySignedOut(context: Context) {
     if (!canNotify(context)) return
@@ -315,6 +414,8 @@ object SmsNotifier {
       val dupDate = parseIso(str(d, "date"))?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(it) }
       "Possible duplicate: " + listOfNotNull(str(d, "title"), dupAmount, dupDate).joinToString(" · ")
     })
+
+    line(views, R.id.pika_unusual, summary.optJSONObject("alert")?.let { a -> usualText(str(a, "usual"), str(summary, "currency")) })
 
     line(views, R.id.pika_status, status)
 
@@ -535,6 +636,16 @@ object SmsNotifier {
     val value = raw?.let { decimal(it) } ?: return symbol + (raw ?: "")
     // Same shape as the app's Intl.NumberFormat("en-US", currency): "₹1,250.00".
     return symbol + DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US)).format(value.abs())
+  }
+
+  /** Like amount(), keeping a minus (an overdrawn or credit card balance). */
+  private fun signed(raw: String?, currency: String?): String =
+    (if ((raw?.let { decimal(it) }?.signum() ?: 0) < 0) "\u2212" else "") + amount(raw, currency)
+
+  /** "Usually ~₹300 at this merchant" from the merchant's median, a whole number. */
+  private fun usualText(raw: String?, currency: String?): String? {
+    val value = raw?.let { decimal(it) } ?: return null
+    return "Usually ~" + currencySymbol(currency) + DecimalFormat("#,##0", DecimalFormatSymbols(Locale.US)).format(value.abs()) + " at this merchant"
   }
 
   private fun decimal(raw: String): BigDecimal? = runCatching { BigDecimal(raw.replace(",", "")) }.getOrNull()

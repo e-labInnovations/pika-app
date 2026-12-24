@@ -125,6 +125,17 @@
     android:textColor="#F59E0B" />
 
   <TextView
+    android:id="@+id/pika_unusual"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="4dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+    android:visibility="gone"
+    android:textColor="#F59E0B" />
+
+  <TextView
     android:id="@+id/pika_status"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

@@ -13,6 +13,7 @@ import android.provider.Settings
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.work.ExistingWorkPolicy
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
@@ -42,6 +43,9 @@ class PikaSmsModule : Module() {
       store.apiUrl = config.apiUrl
       store.token = config.token
       store.senders = config.senders
+      // KEEP: app starts re-configure; the queued 21:00 run stays as it is.
+      if (config.enabled && store.digestEnabled) SmsDigest.schedule(context, ExistingWorkPolicy.KEEP)
+      else SmsDigest.cancel(context)
     }
 
     Function("getStatus") {
@@ -59,6 +63,7 @@ class PikaSmsModule : Module() {
         "upiAppsEnabled" to store.upiAppsEnabled,
         "notificationAccess" to notificationAccess(),
         "lastUpiAt" to store.lastUpiAt.toDouble(),
+        "digestEnabled" to store.digestEnabled,
       )
     }
 
@@ -118,6 +123,17 @@ class PikaSmsModule : Module() {
       // Android may have unbound the listener (it was idle, or the app was updated); ask again.
       if (enabled && notificationAccess()) {
         runCatching { NotificationListenerService.requestRebind(listenerComponent()) }
+      }
+    }
+
+    /** Switches the 9 pm notification of SMS still waiting for review. */
+    Function("setDigestEnabled") { enabled: Boolean ->
+      store.digestEnabled = enabled
+      if (enabled && store.enabled) {
+        SmsDigest.schedule(context, ExistingWorkPolicy.KEEP)
+      } else {
+        SmsDigest.cancel(context)
+        SmsNotifier.cancelDigest(context)
       }
     }
 

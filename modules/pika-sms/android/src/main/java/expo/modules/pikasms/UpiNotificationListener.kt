@@ -25,15 +25,18 @@ class UpiNotificationListener : NotificationListenerService() {
     if (sbn == null) return
     if (isMessagesApp(applicationContext, sbn.packageName)) {
       scheduleInboxScan(applicationContext)
+      SmsDigest.catchUp(applicationContext)
       return
     }
     runCatching { handle(applicationContext, sbn) }
   }
 
-  /** (Re)bound after a reboot or process death: pick up SMS and credits missed meanwhile. */
+  /** (Re)bound after a reboot or process death: pick up SMS, credits and a digest missed meanwhile. */
   override fun onListenerConnected() {
     val app = applicationContext
     scheduleInboxScan(app)
+    // A force-stop cancelled the 21:00 worker; this is the part Android brings back.
+    SmsDigest.catchUp(app)
     val store = SmsStore(app)
     if (!store.enabled || !store.upiAppsEnabled) return
     val active = runCatching { activeNotifications }.getOrNull() ?: return

@@ -7,12 +7,19 @@ import androidx.core.app.RemoteInput
 import org.json.JSONObject
 
 /**
- * Reply / Add / a pick chip / Undo tapped on an SMS notification. Swaps the notification
+ * Reply / Add / a pick chip / Undo tapped on an SMS notification, or Add all on the digest. Swaps the notification
  * to "Sending…" right away (otherwise the inline reply keeps spinning) and leaves the
  * network call to SmsActionWorker, which runs even if the app is closed.
  */
 class SmsActionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    // "Add all N" on the evening digest is about no one SMS.
+    if (intent.action == ACTION_CONFIRM_ALL) {
+      val complete = intent.getIntExtra(EXTRA_COMPLETE, 0)
+      SmsNotifier.notifyDigestSending(context, if (complete > 0) "Adding $complete…" else "Adding…")
+      SmsConfirmAllWorker.enqueue(context, intent.getIntExtra(EXTRA_PENDING, 0))
+      return
+    }
     val smsId = intent.getStringExtra(EXTRA_ID) ?: return
     val summary = intent.getStringExtra(EXTRA_SUMMARY) ?: "{}"
     val parsed = runCatching { JSONObject(summary) }.getOrNull()
@@ -48,9 +55,12 @@ class SmsActionReceiver : BroadcastReceiver() {
     const val ACTION_CONFIRM = "expo.modules.pikasms.CONFIRM"
     const val ACTION_PICK = "expo.modules.pikasms.PICK"
     const val ACTION_UNDO = "expo.modules.pikasms.UNDO"
+    const val ACTION_CONFIRM_ALL = "expo.modules.pikasms.CONFIRM_ALL"
     const val EXTRA_ID = "smsId"
     const val EXTRA_SUMMARY = "summary"
     const val EXTRA_PICK = "pick"
+    const val EXTRA_PENDING = "pending"
+    const val EXTRA_COMPLETE = "complete"
     const val KEY_REPLY = "reply_text"
   }
 }

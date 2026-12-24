@@ -81,11 +81,13 @@ object SmsUploader {
       conn.outputStream.use { it.write(payload.toString().toByteArray()) }
       when (val code = conn.responseCode) {
         200 -> {
-          val body = conn.inputStream.bufferedReader().use { it.readText() }
-          val results = JSONObject(body).optJSONArray("results") ?: JSONArray()
+          val body = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+          val results = body.optJSONArray("results") ?: JSONArray()
           store.remove(batch.map { it.key })
           store.lastUploadAt = System.currentTimeMillis()
           SmsNotifier.notifyPending(context, results)
+          // Older servers send no balanceAlerts; a bad one must not undo the upload.
+          runCatching { SmsNotifier.notifyBalanceAlerts(context, body.optJSONArray("balanceAlerts"), currencyOf(results)) }
           Outcome.DONE
         }
         // Session expired or revoked: keep the queue, the app re-sends once it has a new token.
@@ -106,6 +108,14 @@ object SmsUploader {
       conn.disconnect()
     }
   }
+
+  /** The user's currency, from any summary in the response (balance alerts carry none). */
+  private fun currencyOf(results: JSONArray): String? =
+    (0 until results.length()).firstNotNullOfOrNull { i ->
+      results.optJSONObject(i)?.optJSONObject("summary")?.let { s ->
+        if (s.isNull("currency")) null else s.optString("currency").takeIf { it.isNotBlank() }
+      }
+    }
 
   private fun iso(ms: Long): String =
     SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))

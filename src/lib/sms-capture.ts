@@ -106,6 +106,11 @@ export function setUpiAppsEnabled(enabled: boolean): void {
   PikaSms.setUpiAppsEnabled(enabled);
 }
 
+/** The 9 pm notification listing bank SMS still waiting for review, with "Add all". */
+export function setDigestEnabled(enabled: boolean): void {
+  PikaSms.setDigestEnabled(enabled);
+}
+
 /** Opens Android's notification access screen; true if Pika already has access. */
 export function openNotificationAccess(): boolean {
   return PikaSms.openNotificationAccess();

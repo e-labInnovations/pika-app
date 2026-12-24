@@ -70,6 +70,22 @@ class SmsStore(context: Context) {
     get() = prefs.getLong("lastUpiAt", 0L)
     set(v) = prefs.edit().putLong("lastUpiAt", v).apply()
 
+  /** Evening notification of SMS still waiting for review (SmsDigest). */
+  var digestEnabled: Boolean
+    get() = prefs.getBoolean("digestEnabled", true)
+    set(v) = prefs.edit().putBoolean("digestEnabled", v).apply()
+
+  /** Local day ("yyyy-MM-dd") the digest last ran, so the catch-up from the listener runs once a day. */
+  var lastDigestDay: String?
+    get() = prefs.getString("lastDigestDay", null)
+    set(v) = prefs.edit().putString("lastDigestDay", v).apply()
+
+  /** The balance check (`asOf`) last notified for an account, so each mismatch notifies once. */
+  fun lastBalanceAlert(accountId: String): String? = prefs.getString("balanceAlert.$accountId", null)
+
+  fun setLastBalanceAlert(accountId: String, asOf: String) =
+    prefs.edit().putString("balanceAlert.$accountId", asOf).apply()
+
   fun matchesSender(address: String?): Boolean {
     if (address.isNullOrBlank()) return false
     val a = address.uppercase()

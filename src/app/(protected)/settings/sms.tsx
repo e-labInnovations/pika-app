@@ -12,6 +12,7 @@ import {
   openNotificationAccess,
   requestBatteryExemption,
   rescanSms,
+  setDigestEnabled,
   setUpiAppsEnabled,
   smsCaptureAvailable,
 } from "@/lib/sms-capture";
@@ -122,6 +123,11 @@ export default function SmsSettingsScreen() {
     setUpiAppsEnabled(on);
     reload();
     if (on && !status?.notificationAccess) askNotificationAccess();
+  };
+
+  const toggleDigest = (on: boolean) => {
+    setDigestEnabled(on);
+    reload();
   };
 
   const rescan = () => {
@@ -298,6 +304,21 @@ export default function SmsSettingsScreen() {
                     </Text>
                   </>
                 )}
+              </View>
+            )}
+
+            {status?.enabled && status.digestEnabled !== undefined && (
+              <View className="rounded-2xl bg-surface-mid p-4">
+                <View className="flex-row items-center gap-3">
+                  <View className="flex-1">
+                    <Text className="text-[15px] font-semibold text-on-surface">Evening reminder (9 pm)</Text>
+                    <Text className="text-[12px] text-on-surface-variant leading-[17px]">
+                      One notification listing the bank SMS still waiting for review, with Add all for the ones
+                      that are ready. Nothing is sent when there are none.
+                    </Text>
+                  </View>
+                  <Switch value={status.digestEnabled} onValueChange={toggleDigest} />
+                </View>
               </View>
             )}
 

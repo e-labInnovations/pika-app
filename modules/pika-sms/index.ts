@@ -28,6 +28,8 @@ export type SmsStatus = {
   notificationAccess: boolean;
   /** When a UPI app notification was last forwarded; 0 = never. */
   lastUpiAt: number;
+  /** The 9 pm notification of SMS still waiting for review is on (older builds: missing). */
+  digestEnabled?: boolean;
 };
 
 type Native = {
@@ -38,6 +40,7 @@ type Native = {
   requestBatteryExemption(): boolean;
   openNotificationAccess(): boolean;
   setUpiAppsEnabled(enabled: boolean): void;
+  setDigestEnabled?(enabled: boolean): void;
 };
 
 /** Android-only native module; null on iOS/web and in Expo Go. */
@@ -54,4 +57,5 @@ export const PikaSms = {
   /** Opens Android's notification access screen; true if Pika already has access. */
   openNotificationAccess: (): boolean => native?.openNotificationAccess() ?? false,
   setUpiAppsEnabled: (enabled: boolean) => native?.setUpiAppsEnabled(enabled),
+  setDigestEnabled: (enabled: boolean) => native?.setDigestEnabled?.(enabled),
 };
