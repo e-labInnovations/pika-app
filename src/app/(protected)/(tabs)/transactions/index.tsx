@@ -218,8 +218,11 @@ function monthOfRange(from: string, to: string): string | null {
 
 type SwipeableRef = { current: SwipeableMethods | null };
 
+type DaySummary = { count: number; out: number; in: number; moved: number };
+
 type ListItem =
-  | { kind: "header"; title: string; key: string }
+  | { kind: "header"; title: string; weekday: string; key: string }
+  | { kind: "summary"; summary: DaySummary; key: string }
   | {
       kind: "row";
       transaction: TransactionFieldsFragment;
@@ -522,12 +525,52 @@ function TransactionRow({
 
 // ── Date Group Header ─────────────────────────────────────────────────────────
 
-function DateHeader({ title }: { title: string }) {
+const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+function DateHeader({ title, weekday }: { title: string; weekday: string }) {
+  const C = useColors();
   return (
-    <View className="px-4 pt-4 pb-1.5">
+    <View className="px-4 pt-4 pb-1.5 flex-row items-center gap-2">
       <Text className="text-[11px] font-bold uppercase tracking-[0.8px] text-on-surface-variant">
         {title}
       </Text>
+      <View className="rounded-md px-1.5 py-[1px]" style={{ backgroundColor: C.surfaceMid }}>
+        <Text className="text-[10px] font-semibold tracking-[0.8px] text-on-surface-variant">{weekday}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** Totals under a day's transactions: paid out, received, moved between own accounts. */
+function DaySummaryRow({ summary }: { summary: DaySummary }) {
+  const C = useColors();
+  const fmt = useFormatMoney();
+  const part = (icon: string, color: string, value: number, label: string) =>
+    value > 0 ? (
+      <View className="flex-row items-center gap-1" accessibilityLabel={`${label} ${fmt(value)}`}>
+        <DynamicIcon name={icon} size={12} color={color} />
+        <Text style={{ fontSize: 12, fontWeight: "700", color }}>{fmt(value)}</Text>
+      </View>
+    ) : null;
+  return (
+    <View
+      className="mx-4 flex-row flex-wrap items-center justify-between px-4 py-2.5"
+      style={{
+        backgroundColor: C.surfaceLow,
+        borderBottomLeftRadius: 16,
+        borderBottomRightRadius: 16,
+        rowGap: 4,
+        columnGap: 10,
+      }}
+    >
+      <Text className="text-[11px] font-semibold text-on-surface-variant">
+        {summary.count} transaction{summary.count !== 1 ? "s" : ""}
+      </Text>
+      <View className="flex-row flex-wrap items-center" style={{ columnGap: 12, rowGap: 4 }}>
+        {part("arrow-up-right", "#ef4444", summary.out, "Paid out")}
+        {part("arrow-down-left", "#10b981", summary.in, "Received")}
+        {part("arrow-left-right", "#6366f1", summary.moved, "Moved")}
+      </View>
     </View>
   );
 }
@@ -923,9 +966,17 @@ export default function HistoryScreen() {
       groupMap.get(key)!.push(t);
     }
     for (const [title, group] of groupMap) {
-      listItems.push({ kind: "header", title, key: `h-${title}` });
-      for (const t of group)
+      const weekday = WEEKDAYS[new Date(group[0].date).getDay()];
+      listItems.push({ kind: "header", title, weekday, key: `h-${title}` });
+      const summary: DaySummary = { count: group.length, out: 0, in: 0, moved: 0 };
+      for (const t of group) {
         listItems.push({ kind: "row", transaction: t, key: t.id });
+        const amt = parseFloat(t.amount) || 0;
+        if (t.type === Transaction_type.income) summary.in += amt;
+        else if (t.type === Transaction_type.transfer) summary.moved += amt;
+        else summary.out += amt;
+      }
+      listItems.push({ kind: "summary", summary, key: `s-${title}` });
     }
   } else {
     for (const t of displayTransactions ?? []) {
@@ -1181,7 +1232,9 @@ export default function HistoryScreen() {
           }
           renderItem={({ item, index }) => {
             if (item.kind === "header")
-              return <DateHeader title={item.title} />;
+              return <DateHeader title={item.title} weekday={item.weekday} />;
+            if (item.kind === "summary")
+              return <DaySummaryRow summary={item.summary} />;
 
             const t = item.transaction;
 
@@ -1204,6 +1257,7 @@ export default function HistoryScreen() {
             const prevItem = listItems[index - 1];
             const nextItem = listItems[index + 1];
             const isFirst = !prevItem || prevItem.kind === "header";
+            // The day's summary strip closes the card below the last row.
             const isLast = !nextItem || nextItem.kind === "header";
 
             return (
