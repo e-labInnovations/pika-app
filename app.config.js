@@ -31,7 +31,7 @@ export default {
     name: IS_DEV ? 'Pika (Dev)' : 'Pika',
     slug: 'pika',
     scheme: 'pika',
-    version: '1.2.1',
+    version: '1.2.2',
     // OTA updates (EAS Update) only reach builds with the same native code.
     runtimeVersion: { policy: 'fingerprint' },
     updates: {
