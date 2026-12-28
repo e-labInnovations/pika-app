@@ -173,7 +173,7 @@ object SmsNotifier {
    * The evening digest: "4 bank SMS to review · ₹1,250.00", the newest five as lines,
    * and "Add all N" when some are complete.
    */
-  fun notifyDigest(context: Context, digest: JSONObject) {
+  fun notifyDigest(context: Context, digest: JSONObject, silent: Boolean = false) {
     if (!canNotify(context)) return
     ensureChannel(context)
     val pending = digest.optInt("pending")
@@ -205,7 +205,10 @@ object SmsNotifier {
       builder.addAction(NotificationCompat.Action.Builder(0, "Add all $complete", pi).build())
     }
     builder.addAction(openAction(context, "pika://sms"))
+    // Silent: the server's push updating a digest the phone already showed tonight.
+    if (silent) builder.setSilent(true)
     NotificationManagerCompat.from(context).notify(DIGEST_ID, builder.build())
+    SmsStore(context).digestPostedDay = SmsDigest.today()
   }
 
   fun notifyDigestSending(context: Context, text: String) {
@@ -240,8 +243,35 @@ object SmsNotifier {
   fun cancelDigest(context: Context) = NotificationManagerCompat.from(context).cancel(DIGEST_ID)
 
   /**
-   * "HDFC: Pika is off by ₹120.00" for each account the server found out of step with the
-   * bank's balance in the SMS. Each (account, asOf) notifies once; Home has the details.
+   * A transaction saved somewhere else (web, MCP, Telegram, admin), pushed by the server:
+   * the same card as a confirmed SMS, opening it, with no actions besides Open. `status`
+   * is the server's line under the card; a summary without `date` / `currency` gets the
+   * plain notification with the server's title and text.
+   */
+  fun notifyPushedTransaction(
+    context: Context,
+    id: Int,
+    channel: String,
+    summary: JSONObject?,
+    uri: String,
+    title: String,
+    text: String,
+    deadline: Long,
+  ) {
+    if (!canNotify(context)) return
+    val builder = if (summary != null && isRich(summary)) {
+      rich(context, "push:$id", summary, uri, text.ifBlank { null }, picks = false, added = true, deadline = deadline, channel = channel)
+    } else {
+      base(context, title, text, uri, channel).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+    }
+    builder.addAction(openAction(context, uri))
+    NotificationManagerCompat.from(context).notify(id, builder.build())
+  }
+
+  /**
+   * "HDFC: ₹120.00 missing in Pika" for each account the server found out of step with the
+   * bank's balance in the SMS: the gap only, never either balance. Each (account, asOf)
+   * notifies once; Home has the details.
    */
   fun notifyBalanceAlerts(context: Context, alerts: JSONArray?, currency: String?) {
     if (alerts == null || alerts.length() == 0 || !canNotify(context)) return
@@ -255,8 +285,23 @@ object SmsNotifier {
       val name = str(account, "name") ?: "Account"
       val key = str(alert, "asOf") ?: str(alert, "bankBalance") ?: continue
       if (store.lastBalanceAlert(accountId) == key) continue
-      val title = "$name: Pika is off by ${amount(str(alert, "difference"), currency)}"
-      val text = "Bank ${signed(str(alert, "bankBalance"), currency)} · Pika ${signed(str(alert, "pikaBalance"), currency)}. Tap to find it."
+      // Never the balances themselves (privacy: the app hides them until "show"), only the
+      // gap. difference = bank − Pika: above zero, Pika has too little.
+      val diff = str(alert, "difference")?.let { decimal(it) }
+        ?: run {
+          val bank = str(alert, "bankBalance")?.let { decimal(it) }
+          val pika = str(alert, "pikaBalance")?.let { decimal(it) }
+          if (bank != null && pika != null) bank.subtract(pika) else null
+        }
+        ?: continue
+      if (diff.signum() == 0) continue
+      val short = diff.signum() > 0
+      val title = "$name: ${amount(diff.toPlainString(), currency)} ${if (short) "missing in Pika" else "extra in Pika"}"
+      val text = if (short) {
+        "An income is missing or an expense is extra. Tap to find it."
+      } else {
+        "An expense is missing or an income is extra. Tap to find it."
+      }
       nm.notify(
         "balance:$accountId".hashCode(),
         base(context, title, text, "pika://").setStyle(NotificationCompat.BigTextStyle().bigText(text)).build(),
@@ -338,6 +383,7 @@ object SmsNotifier {
     picks: Boolean,
     added: Boolean,
     deadline: Long,
+    channel: String = CHANNEL,
   ): NotificationCompat.Builder {
     val store = SmsStore(context)
     val density = context.resources.displayMetrics.density
@@ -365,7 +411,7 @@ object SmsNotifier {
     val expanded = header(R.layout.pika_sms_expanded)
     details(context, expanded, smsId, summary, status, picks, store, density, deadline)
 
-    return base(context, headline(summary), subtitle.toString(), uri)
+    return base(context, headline(summary), subtitle.toString(), uri, channel)
       .setStyle(NotificationCompat.DecoratedCustomViewStyle())
       .setCustomContentView(collapsed)
       .setCustomHeadsUpContentView(headsUp)
@@ -569,14 +615,14 @@ object SmsNotifier {
 
   private fun requestCode(smsId: String, action: Int) = smsId.hashCode() * 31 + action
 
-  private fun openIntent(context: Context, uri: String): PendingIntent {
+  fun openIntent(context: Context, uri: String): PendingIntent {
     val open = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(context.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     return PendingIntent.getActivity(context, uri.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
-  private fun base(context: Context, title: String, text: String, uri: String = "pika://sms"): NotificationCompat.Builder =
-    NotificationCompat.Builder(context, CHANNEL)
+  private fun base(context: Context, title: String, text: String, uri: String = "pika://sms", channel: String = CHANNEL): NotificationCompat.Builder =
+    NotificationCompat.Builder(context, channel)
       .setSmallIcon(smallIcon(context))
       .setContentTitle(title)
       .setContentText(text)
@@ -586,16 +632,16 @@ object SmsNotifier {
       .setCategory(NotificationCompat.CATEGORY_MESSAGE)
 
   // expo-notifications generates `notification_icon` from app.config; fall back to the launcher icon.
-  private fun smallIcon(context: Context): Int {
+  fun smallIcon(context: Context): Int {
     val id = context.resources.getIdentifier("notification_icon", "drawable", context.packageName)
     return if (id != 0) id else context.applicationInfo.icon
   }
 
-  private fun canNotify(context: Context): Boolean =
+  fun canNotify(context: Context): Boolean =
     Build.VERSION.SDK_INT < 33 ||
       ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-  private fun ensureChannel(context: Context) {
+  fun ensureChannel(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val nm = context.getSystemService(NotificationManager::class.java)
     if (nm.getNotificationChannel(OLD_CHANNEL) != null) nm.deleteNotificationChannel(OLD_CHANNEL)
@@ -637,10 +683,6 @@ object SmsNotifier {
     // Same shape as the app's Intl.NumberFormat("en-US", currency): "₹1,250.00".
     return symbol + DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US)).format(value.abs())
   }
-
-  /** Like amount(), keeping a minus (an overdrawn or credit card balance). */
-  private fun signed(raw: String?, currency: String?): String =
-    (if ((raw?.let { decimal(it) }?.signum() ?: 0) < 0) "\u2212" else "") + amount(raw, currency)
 
   /** "Usually ~₹300 at this merchant" from the merchant's median, a whole number. */
   private fun usualText(raw: String?, currency: String?): String? {

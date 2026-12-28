@@ -64,7 +64,7 @@ object SmsDigest {
   fun catchUp(context: Context) {
     val app = context.applicationContext
     val store = SmsStore(app)
-    if (!store.enabled || !store.digestEnabled || store.token.isNullOrBlank()) return
+    if (!store.enabled || !store.digestEnabled || store.token.isNullOrBlank() || store.serverPushActive()) return
     if (!isEvening() || store.lastDigestDay == today() || running.get()) return
     Thread {
       val done = runCatching { run(app) }.getOrDefault(false)
@@ -78,8 +78,8 @@ object SmsDigest {
 
   /**
    * Fetches the digest and posts it. False only when a retry could help (network or
-   * server error); signed out, an older server without the endpoint, too early, or
-   * already shown today all count as done.
+   * server error); signed out, an older server without the endpoint, too early, already
+   * shown today, or sent by the server as a push all count as done.
    */
   fun run(context: Context): Boolean {
     val store = SmsStore(context)
@@ -88,37 +88,50 @@ object SmsDigest {
     if (!store.enabled || !store.digestEnabled || apiUrl.isNullOrBlank() || token.isNullOrBlank()) return true
     // A worker held back past midnight (phone off, no network) waits for the next evening.
     if (!isEvening() || store.lastDigestDay == today()) return true
+    // The server pushes tonight's digest (PikaPush); the chain of workers stays queued so
+    // the phone takes over again if those pushes stop.
+    if (store.serverPushActive()) return true
     if (!running.compareAndSet(false, true)) return true
     try {
-      val conn = (URL(apiUrl.trimEnd('/') + "/api/sms/digest").openConnection() as HttpURLConnection).apply {
-        requestMethod = "GET"
-        connectTimeout = 15_000
-        readTimeout = 30_000
-        setRequestProperty("Authorization", "JWT $token")
-      }
-      return try {
-        val code = conn.responseCode
-        when {
-          code == 200 -> {
-            val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            store.lastDigestDay = today()
-            if (json.optInt("pending") > 0) SmsNotifier.notifyDigest(context, json) else SmsNotifier.cancelDigest(context)
-            true
-          }
-          code >= 500 -> false
-          // Signed out (401/403) or a server without the endpoint: skip tonight, quietly.
-          else -> {
-            store.lastDigestDay = today()
-            true
-          }
+      val (code, json) = fetch(apiUrl, token, 30_000)
+      return when {
+        code == 200 && json != null -> {
+          store.lastDigestDay = today()
+          if (json.optInt("pending") > 0) SmsNotifier.notifyDigest(context, json) else SmsNotifier.cancelDigest(context)
+          true
         }
-      } catch (e: Exception) {
-        false
-      } finally {
-        conn.disconnect()
+        code < 0 || code >= 500 -> false
+        // Signed out (401/403) or a server without the endpoint: skip tonight, quietly.
+        else -> {
+          store.lastDigestDay = today()
+          true
+        }
       }
     } finally {
       running.set(false)
+    }
+  }
+
+  /** GET /api/sms/digest: (200, body), (status, null), or (-1, null) for a network error. */
+  fun fetch(apiUrl: String, token: String, readTimeoutMs: Int): Pair<Int, JSONObject?> {
+    val conn = try {
+      (URL(apiUrl.trimEnd('/') + "/api/sms/digest").openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = minOf(15_000, readTimeoutMs)
+        readTimeout = readTimeoutMs
+        setRequestProperty("Authorization", "JWT $token")
+        setRequestProperty("X-Pika-Client", "app")
+      }
+    } catch (e: Exception) {
+      return -1 to null
+    }
+    return try {
+      val code = conn.responseCode
+      if (code == 200) code to JSONObject(conn.inputStream.bufferedReader().use { it.readText() }) else code to null
+    } catch (e: Exception) {
+      -1 to null
+    } finally {
+      conn.disconnect()
     }
   }
 }
@@ -155,6 +168,7 @@ class SmsConfirmAllWorker(context: Context, params: WorkerParameters) : Coroutin
       doOutput = true
       setRequestProperty("Content-Type", "application/json")
       setRequestProperty("Authorization", "JWT $token")
+      setRequestProperty("X-Pika-Client", "app")
     }
     try {
       conn.outputStream.use { it.write("{}".toByteArray()) }

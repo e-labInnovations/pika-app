@@ -80,6 +80,42 @@ class SmsStore(context: Context) {
     get() = prefs.getString("lastDigestDay", null)
     set(v) = prefs.edit().putString("lastDigestDay", v).apply()
 
+  /**
+   * Local day a digest notification was actually posted (phone's or pushed). lastDigestDay
+   * also marks days the phone's digest ran without posting (nothing pending, server error),
+   * so the pushed digest uses this one to decide whether it may make a sound.
+   */
+  var digestPostedDay: String?
+    get() = prefs.getString("digestPostedDay", null)
+    set(v) = prefs.edit().putString("digestPostedDay", v).apply()
+
+  /**
+   * The FCM token the server last accepted (POST /api/push/register) for the signed-in
+   * user; null when this phone isn't registered (never, or signed out).
+   */
+  var pushToken: String?
+    get() = prefs.getString("pushToken", null)
+    set(v) = prefs.edit().putString("pushToken", v).apply()
+
+  /** When the app last registered the push token with the server; 0 = never. */
+  var pushRegisteredAt: Long
+    get() = prefs.getLong("pushRegisteredAt", 0L)
+    set(v) = prefs.edit().putLong("pushRegisteredAt", v).apply()
+
+  /** When a server push last arrived; 0 = never. */
+  var lastPushAt: Long
+    get() = prefs.getLong("lastPushAt", 0L)
+    set(v) = prefs.edit().putLong("lastPushAt", v).apply()
+
+  /**
+   * The server is sending pushes to this phone: registered, and one arrived in the last
+   * 8 days (the Sunday summary alone arrives weekly). Then the server sends the 9 pm
+   * digest and the phone's own one stands down; if pushes stop (server without Firebase
+   * credentials, token dropped), the phone's digest comes back by itself.
+   */
+  fun serverPushActive(now: Long = System.currentTimeMillis()): Boolean =
+    !pushToken.isNullOrBlank() && lastPushAt > 0 && now - lastPushAt < PUSH_ACTIVE_MS
+
   /** The balance check (`asOf`) last notified for an account, so each mismatch notifies once. */
   fun lastBalanceAlert(accountId: String): String? = prefs.getString("balanceAlert.$accountId", null)
 
@@ -131,5 +167,6 @@ class SmsStore(context: Context) {
 
   companion object {
     const val MAX_QUEUE = 500
+    const val PUSH_ACTIVE_MS = 8L * 24 * 60 * 60 * 1000
   }
 }

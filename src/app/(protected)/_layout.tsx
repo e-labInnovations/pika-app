@@ -3,16 +3,22 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { useThemedHeaderOptions } from "@/theme/unwind";
 import { refreshSmsCapture } from "@/lib/sms-capture";
+import { registerPush } from "@/lib/push";
 
 export default function ProtectedLayout() {
   const themedOptions = useThemedHeaderOptions();
 
   // Signed in: keep the native SMS receiver's token current and catch up on
-  // anything it missed, now and whenever the app comes back to the foreground.
+  // anything it missed, now and whenever the app comes back to the foreground; and
+  // keep this phone registered for server pushes (at most once a day over the network).
   useEffect(() => {
     refreshSmsCapture();
+    registerPush();
     const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") refreshSmsCapture();
+      if (state === "active") {
+        refreshSmsCapture();
+        registerPush();
+      }
     });
     return () => sub.remove();
   }, []);

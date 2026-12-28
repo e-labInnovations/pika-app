@@ -7,7 +7,7 @@
  */
 import { print } from "graphql";
 import { RefreshTokenUserDocument } from "../services/gql/types/graphql";
-import { GRAPHQL_URL } from "./constants";
+import { CLIENT_HEADERS, GRAPHQL_URL } from "./constants";
 import { storage } from "./storage";
 
 const BUFFER_SECONDS = 300; // refresh 5 min before expiry
@@ -30,6 +30,7 @@ async function doRefresh(): Promise<string | null> {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...CLIENT_HEADERS,
         Authorization: `JWT ${token}`,
       },
       body: JSON.stringify({ query: print(RefreshTokenUserDocument) }),

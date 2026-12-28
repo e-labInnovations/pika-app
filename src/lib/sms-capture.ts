@@ -1,7 +1,7 @@
 import { PermissionsAndroid, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import { PikaSms, type SmsStatus } from "../../modules/pika-sms";
-import { API_URL } from "./constants";
+import { API_URL, CLIENT_HEADERS } from "./constants";
 import { storage } from "./storage";
 
 /**
@@ -18,7 +18,7 @@ async function fetchSenders(token: string | null): Promise<string[] | null> {
   if (!token) return null;
   try {
     const res = await fetch(`${API_URL}/api/sms/senders`, {
-      headers: { Authorization: `JWT ${token}` },
+      headers: { Authorization: `JWT ${token}`, ...CLIENT_HEADERS },
     });
     if (!res.ok) return null;
     const json = (await res.json()) as { senders?: string[] };

@@ -2,7 +2,7 @@ import { ApolloClient, InMemoryCache, createHttpLink, from } from '@apollo/clien
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { setContext } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
-import { GRAPHQL_URL } from '../../../lib/constants';
+import { CLIENT_HEADERS, GRAPHQL_URL } from '../../../lib/constants';
 import { storage } from '../../../lib/storage';
 import { tokenManager } from '../../../lib/token-manager';
 
@@ -11,14 +11,17 @@ const authLink = setContext(async (_, { headers }) => {
   return {
     headers: {
       ...headers,
+      // Lets the server tell the app's own changes apart (no push about them).
+      ...CLIENT_HEADERS,
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
   };
 });
 
-let onUnauthenticated: (() => void) | null = null;
+/** Called on a 401 after storage is cleared, with the session token it held (for the push DELETE). */
+let onUnauthenticated: ((staleToken: string | null) => void) | null = null;
 
-export function setUnauthenticatedHandler(fn: () => void) {
+export function setUnauthenticatedHandler(fn: (staleToken: string | null) => void) {
   onUnauthenticated = fn;
 }
 
@@ -39,8 +42,13 @@ function isAuthError(error: unknown): boolean {
 
 const errorLink = new ErrorLink(({ error }) => {
   if (isAuthError(error)) {
-    storage.clear();
-    onUnauthenticated?.();
+    // Read the token before clearing it: sign-out still uses it to remove this phone's
+    // push token on the server (best effort, it may already be rejected).
+    void (async () => {
+      const staleToken = await storage.getToken().catch(() => null);
+      await storage.clear().catch(() => {});
+      onUnauthenticated?.(staleToken);
+    })();
   }
 });
 

@@ -36,7 +36,8 @@
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://pika.elabins.com"
-      }
+      },
+      "environment": "production"
     },
     "production-apk": {
       "android": {
@@ -46,7 +47,8 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://pika.elabins.com"
-      }
+      },
+      "environment": "production"
     }
   },
   "submit": {

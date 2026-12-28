@@ -14,6 +14,9 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.work.ExistingWorkPolicy
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
@@ -24,6 +27,13 @@ class SmsConfig : Record {
   @Field var apiUrl: String? = null
   @Field var token: String? = null
   @Field var senders: List<String> = emptyList()
+}
+
+class PushRegistration : Record {
+  @Field var apiUrl: String = ""
+  /** The session token, for re-registering after Firebase rotates the push token. */
+  @Field var token: String = ""
+  @Field var pushToken: String = ""
 }
 
 /**
@@ -137,6 +147,49 @@ class PikaSmsModule : Module() {
       }
     }
 
+    /**
+     * This phone's FCM token, or null when the build has no Firebase config
+     * (google-services.json) or Google Play services can't give one.
+     */
+    AsyncFunction("getPushToken") { promise: Promise ->
+      if (!firebaseReady()) {
+        promise.resolve(null)
+        return@AsyncFunction
+      }
+      try {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+          promise.resolve(if (task.isSuccessful) task.result else null)
+        }
+      } catch (e: Exception) {
+        promise.resolve(null)
+      }
+    }
+
+    /** The server accepted `pushToken` for this session (JS did POST /api/push/register). */
+    Function("setPushRegistration") { config: PushRegistration ->
+      store.apiUrl = config.apiUrl
+      store.token = config.token
+      store.pushToken = config.pushToken
+      store.pushRegisteredAt = System.currentTimeMillis()
+    }
+
+    /** Signed out: pushes that still arrive are dropped and the phone's own digest returns. */
+    Function("clearPushRegistration") {
+      store.pushToken = null
+      store.pushRegisteredAt = 0L
+      store.lastPushAt = 0L
+    }
+
+    Function("getPushStatus") {
+      mapOf(
+        "available" to firebaseReady(),
+        "pushToken" to store.pushToken,
+        "registeredAt" to store.pushRegisteredAt.toDouble(),
+        "lastPushAt" to store.lastPushAt.toDouble(),
+        "serverDigest" to store.serverPushActive(),
+      )
+    }
+
     /** Uploads whatever is queued, now (still waits for a network). */
     Function("syncNow") {
       SmsUploadWorker.schedule(context)
@@ -154,6 +207,8 @@ class PikaSmsModule : Module() {
       added
     }
   }
+
+  private fun firebaseReady(): Boolean = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
 
   private fun batteryUnrestricted(): Boolean =
     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: false

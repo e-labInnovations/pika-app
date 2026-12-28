@@ -1,4 +1,4 @@
-import { API_URL } from "./constants";
+import { API_URL, CLIENT_HEADERS } from "./constants";
 import { storage } from "./storage";
 
 /**
@@ -60,6 +60,7 @@ export async function uploadMedia(
     method: "POST",
     headers: {
       // Do NOT set Content-Type — fetch sets it with the boundary automatically
+      ...CLIENT_HEADERS,
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
     body: formData,

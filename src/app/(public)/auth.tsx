@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { PikaLogo } from "@/components/PikaLogo";
 import { useAuth } from "@/context/AuthContext";
-import { API_URL } from "@/lib/constants";
+import { API_URL, CLIENT_HEADERS } from "@/lib/constants";
 
 export default function AuthCallbackScreen() {
   const { code } = useLocalSearchParams<{ code?: string }>();
@@ -35,7 +35,7 @@ export default function AuthCallbackScreen() {
 
     fetch(`${API_URL}/api/auth/exchange`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CLIENT_HEADERS },
       body: JSON.stringify({ code }),
     })
       .then((res) => {

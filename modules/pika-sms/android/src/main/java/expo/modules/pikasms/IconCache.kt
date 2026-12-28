@@ -64,6 +64,18 @@ object IconCache {
     return load(file, abs, auth, sizePx, deadline)?.let { circle(it, sizePx) }
   }
 
+  /**
+   * A server-drawn picture for a push (signed URL, fetched without the session token).
+   * Not cached: each URL is signed and expires. Null when it can't be had by `deadline`.
+   */
+  fun picture(url: String, shortSidePx: Int, deadline: Long): Bitmap? {
+    if (!url.startsWith("https://") && !url.startsWith("http://")) return null
+    if (Looper.myLooper() == Looper.getMainLooper()) return null
+    val remaining = deadline - SystemClock.elapsedRealtime()
+    if (remaining < MIN_TIMEOUT_MS) return null
+    return download(url, null, remaining.coerceAtMost(10_000L).toInt(), shortSidePx)
+  }
+
   /** Rounded tile (or circle) in `bg` with `icon` centred, or `letter` in `fg` when there's no icon. */
   fun tile(sizePx: Int, bg: Int, icon: Bitmap?, letter: String?, fg: Int, circle: Boolean = false): Bitmap {
     val size = sizePx.coerceAtLeast(8)
@@ -142,6 +154,7 @@ object IconCache {
       // A redirect could carry the Authorization header somewhere else.
       conn.instanceFollowRedirects = token == null
       if (token != null) conn.setRequestProperty("Authorization", "JWT $token")
+      conn.setRequestProperty("X-Pika-Client", "app")
       if (conn.responseCode != 200) return null
       val bytes = conn.inputStream.use { readLimited(it) } ?: return null
       decodeScaled(bytes, sizePx)

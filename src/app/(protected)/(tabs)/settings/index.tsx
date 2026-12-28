@@ -79,6 +79,18 @@ const SECTIONS: SettingSection[] = [
     color: "#0ea5e9",
     onPress: () => router.push("/settings/statement"),
   },
+  ...(Platform.OS === "android"
+    ? [
+        {
+          id: "notifications",
+          title: "Notifications",
+          icon: "bell",
+          description: "Reminders and summaries from your Pika server",
+          color: "#4d8eff",
+          onPress: () => router.push("/settings/notifications"),
+        },
+      ]
+    : []),
   ...(smsCaptureAvailable
     ? [
         {

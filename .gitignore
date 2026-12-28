@@ -38,3 +38,6 @@ yarn-error.*
 app-example
 
 .env
+
+# Firebase config (server pushes): from the EAS file env var GOOGLE_SERVICES_JSON, never committed
+google-services.json
