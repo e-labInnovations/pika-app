@@ -15,6 +15,7 @@ fragment PersonFields on Person {
   totalTransactions
   lastTransactionAt
   openShares
+  openSince
   createdAt
   updatedAt
 }

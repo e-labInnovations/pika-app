@@ -16,6 +16,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { ShareBalanceSheet } from "@/components/people/ShareBalanceSheet";
 import { AccountAvatar } from "@/components/AccountAvatar";
 import { useFormatMoney } from "@/lib/format-currency";
+import { openFor } from "@/lib/person-share";
 import {
   useGetPerson,
   useDeletePerson,
@@ -416,6 +417,7 @@ export default function PersonDetailScreen() {
                   </Text>
                   <Text className="text-[12px] text-on-surface-variant mt-0.5">
                     {balance > 0 ? "You owe" : "Owes you"}
+                    {openFor(person.openSince) ? ` · ${openFor(person.openSince)}` : ""}
                   </Text>
                 </>
               )}

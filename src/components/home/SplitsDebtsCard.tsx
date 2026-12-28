@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DynamicIcon } from "../Icon";
 import { Skeleton } from "../ui/Skeleton";
 import { useFormatMoney } from "../../lib/format-currency";
+import { openFor } from "../../lib/person-share";
 import { useGetMonthlyPeople } from "../../services/gql/analytics/analytics.service";
 import { useGetTransactions } from "../../services/gql/transactions/transactions.service";
 import type { TransactionFieldsFragment } from "../../services/gql/types/graphql";
@@ -20,6 +21,8 @@ export type PersonActivity = {
   totalTransactionCount: number;
   expenseAmount: number;
   incomeAmount: number;
+  /** When the oldest item still making up the balance happened; null when settled. */
+  openSince?: string | null;
 };
 
 const EXPENSE_COLOR = "#ef4444";
@@ -73,7 +76,10 @@ export function PersonRow({
     : youOwe
       ? EXPENSE_COLOR
       : "#888888";
-  const balanceLabel = owesYou ? "owes you" : youOwe ? "you owe" : "settled";
+  const age = settled ? null : openFor(person.openSince);
+  const balanceLabel =
+    (owesYou ? "owes you" : youOwe ? "you owe" : "settled") +
+    (age ? ` · ${age}` : "");
 
   return (
     <TouchableOpacity
@@ -294,6 +300,7 @@ export function PersonDetailContent({
             >
               {owesYou ? "Owes you " : "You owe "}
               {fmt(Math.abs(person.balance))}
+              {openFor(person.openSince) ? ` · ${openFor(person.openSince)}` : ""}
             </Text>
           </View>
         )}

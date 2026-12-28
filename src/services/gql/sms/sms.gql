@@ -31,6 +31,7 @@ mutation ConfirmCapturedSms($id: String!, $overrides: SmsConfirmOverrides) {
   confirmCapturedSms(id: $id, overrides: $overrides) {
     transaction
     linked
+    repaid
   }
 }
 

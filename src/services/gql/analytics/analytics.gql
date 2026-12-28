@@ -69,6 +69,7 @@ query GetMonthlyPeople($month: Int, $year: Int) {
       totalTransactionCount
       expenseAmount
       incomeAmount
+      openSince
     }
     meta {
       month

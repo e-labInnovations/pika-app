@@ -149,3 +149,18 @@ export function statementHtml(
     <footer>Generated ${day(generated.toISOString())} with Pika</footer>
   </body></html>`;
 }
+
+/**
+ * How long a balance has been open, from the backend's `openSince` (the oldest item still
+ * making it up): "today", "1 day", "23 days", then "3 months". Null when settled.
+ */
+export function openFor(openSince: string | null | undefined, now: Date = new Date()): string | null {
+  if (!openSince) return null;
+  const since = new Date(openSince);
+  if (isNaN(since.getTime())) return null;
+  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.max(0, Math.round((day(now) - day(since)) / 86_400_000));
+  if (days === 0) return "today";
+  if (days < 60) return `${days} day${days === 1 ? "" : "s"}`;
+  return `${Math.floor(days / 30)} months`;
+}

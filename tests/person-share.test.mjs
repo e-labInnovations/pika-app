@@ -51,3 +51,13 @@ test("statementHtml: rows, balances, escaped titles, nothing private", () => {
   assert.match(html, /Oct 2026/);
   assert.doesNotMatch(html, /<cash>/);
 });
+
+test("openFor: how long a balance has been open, in local calendar days", async () => {
+  const { openFor } = await import("../src/lib/person-share.ts");
+  assert.equal(openFor(null, now), null);
+  assert.equal(openFor("not a date", now), null);
+  assert.equal(openFor(new Date(2026, 11, 13, 1).toISOString(), now), "today");
+  assert.equal(openFor(new Date(2026, 11, 12, 23).toISOString(), now), "1 day");
+  assert.equal(openFor(new Date(2026, 10, 20).toISOString(), now), "23 days");
+  assert.equal(openFor(new Date(2026, 8, 1).toISOString(), now), "3 months");
+});
