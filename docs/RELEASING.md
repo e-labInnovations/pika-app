@@ -12,6 +12,20 @@ The production APK is installed outside the Play Store and updates itself. Desig
    signed with another key cannot update the installed app.
 3. Install the first APK that contains the updater by hand. Every later release then
    updates in the app.
+4. Server push (FCM): in the Firebase console add the Android app `com.elabins.pika` and
+   download `google-services.json`. It is not committed (public repo). Upload it as an EAS
+   **file** environment variable named `GOOGLE_SERVICES_JSON` for the production
+   environment:
+   `npx eas-cli env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production --visibility secret`.
+   For local builds, put the file at `./google-services.json` (gitignored). A build without
+   it still works, just without server pushes. The file is left out of the runtime
+   fingerprint (`.fingerprintignore`), so OTA updates published without it still match.
+
+   `app.config.js` only uses the file when it has a client for the build's package. Dev
+   builds (`APP_ENV=development`, package `com.elabins.pika.dev`) therefore build without
+   it and get no server pushes. To test pushes in a dev build, add the Android app
+   `com.elabins.pika.dev` to the same Firebase project, download the file again (it then
+   has both apps) and replace the local file and the EAS variable with it.
 
 ## Native change → new APK
 

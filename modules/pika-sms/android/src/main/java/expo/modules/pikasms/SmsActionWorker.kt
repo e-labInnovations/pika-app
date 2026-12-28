@@ -63,6 +63,7 @@ class SmsActionWorker(context: Context, params: WorkerParameters) : CoroutineWor
       doOutput = true
       setRequestProperty("Content-Type", "application/json")
       setRequestProperty("Authorization", "JWT $token")
+      setRequestProperty("X-Pika-Client", "app")
     }
     try {
       conn.outputStream.use { it.write(body.toString().toByteArray()) }

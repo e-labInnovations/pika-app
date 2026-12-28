@@ -16,6 +16,7 @@ import {
   setUpiAppsEnabled,
   smsCaptureAvailable,
 } from "@/lib/sms-capture";
+import { getPushStatus } from "@/lib/push";
 import { usePendingSms } from "@/services/gql/sms/sms.service";
 import { useAuth } from "@/context/AuthContext";
 import { useGetUserSettings, useUpdateUserSettings } from "@/services/gql/user-settings/user-settings.service";
@@ -36,6 +37,7 @@ export default function SmsSettingsScreen() {
   const insets = useSafeAreaInsets();
   const topPad = insets.top || (Platform.OS === "ios" ? 44 : 24);
   const [status, setStatus] = useState(getSmsStatus());
+  const [serverDigest, setServerDigest] = useState(!!getPushStatus()?.serverDigest);
   const [busy, setBusy] = useState(false);
   const { total } = usePendingSms(1);
   const { user } = useAuth();
@@ -53,7 +55,10 @@ export default function SmsSettingsScreen() {
     }
   };
 
-  const reload = useCallback(() => setStatus(getSmsStatus()), []);
+  const reload = useCallback(() => {
+    setStatus(getSmsStatus());
+    setServerDigest(!!getPushStatus()?.serverDigest);
+  }, []);
   useFocusEffect(reload);
   // Back from the battery dialog or Android settings: show the new state.
   useEffect(() => {
@@ -319,6 +324,14 @@ export default function SmsSettingsScreen() {
                   </View>
                   <Switch value={status.digestEnabled} onValueChange={toggleDigest} />
                 </View>
+                {serverDigest && (
+                  <TouchableOpacity onPress={() => router.push("/settings/notifications")} activeOpacity={0.75}>
+                    <Text className="text-[12px] text-on-surface-variant leading-[17px] mt-2">
+                      Your Pika server sends this reminder now, so this phone doesn&apos;t. Turn it on or off in
+                      Settings → Notifications.
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             )}
 

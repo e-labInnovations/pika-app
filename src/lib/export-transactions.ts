@@ -1,6 +1,6 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { API_URL } from "./constants";
+import { API_URL, CLIENT_HEADERS } from "./constants";
 import { tokenManager } from "./token-manager";
 
 /**
@@ -11,7 +11,7 @@ export async function exportTransactionsCsv(where: Record<string, unknown> | und
   const token = await tokenManager.getValidToken();
   const res = await fetch(`${API_URL}/api/export/transactions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `JWT ${token}` } : {}) },
+    headers: { "Content-Type": "application/json", ...CLIENT_HEADERS, ...(token ? { Authorization: `JWT ${token}` } : {}) },
     body: JSON.stringify({ where: where ?? null }),
   });
   if (!res.ok) {

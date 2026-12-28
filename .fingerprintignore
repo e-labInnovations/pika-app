@@ -1,0 +1,2 @@
+# Firebase config is not committed and may be missing where an OTA is published (see app.config.js).
+google-services.json

@@ -22,9 +22,10 @@ import {
   apolloClient,
   setUnauthenticatedHandler,
 } from "../services/gql/client";
-import { API_URL } from "../lib/constants";
+import { API_URL, CLIENT_HEADERS } from "../lib/constants";
 import { storage } from "../lib/storage";
 import { forgetSmsToken } from "@/lib/sms-capture";
+import { unregisterPush } from "@/lib/push";
 import { tokenManager } from "../lib/token-manager";
 
 // Prevent splash from auto-hiding before rehydration completes
@@ -85,7 +86,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  const clearSession = useCallback(async () => {
+  const clearSession = useCallback(async (opts?: { pushDone?: boolean }) => {
+    // Before the token is cleared: the server removes this phone's push token with it.
+    if (!opts?.pushDone) await unregisterPush().catch(() => {});
     forgetSmsToken();
     await storage.clear();
     apolloClient.clearStore();
@@ -95,21 +98,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // ── Logout ─────────────────────────────────────────────────────────────────
 
-  const logout = useCallback(async () => {
-    setIsAuthenticating(true);
-    try {
-      logoutMutation(); // fire-and-forget
-      await clearSession();
-      router.replace("/sign-in");
-    } finally {
-      setIsAuthenticating(false);
-    }
-  }, [clearSession, logoutMutation]);
+  // `staleToken`: the session token the 401 handler read before it cleared storage.
+  const signOut = useCallback(
+    async (staleToken?: string | null) => {
+      setIsAuthenticating(true);
+      try {
+        // Push DELETE first: once the server processes the logout the JWT is no longer
+        // accepted, and the server would keep pushing to this signed-out phone.
+        await unregisterPush(staleToken).catch(() => {});
+        logoutMutation(); // fire-and-forget
+        await clearSession({ pushDone: true });
+        router.replace("/sign-in");
+      } finally {
+        setIsAuthenticating(false);
+      }
+    },
+    [clearSession, logoutMutation],
+  );
+
+  const logout = useCallback(() => signOut(), [signOut]);
 
   // Register with Apollo so 401s trigger logout
   useEffect(() => {
-    setUnauthenticatedHandler(logout);
-  }, [logout]);
+    setUnauthenticatedHandler(signOut);
+  }, [signOut]);
 
   // ── Session fetch helper ───────────────────────────────────────────────────
 
@@ -237,7 +249,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const res = await fetch(`${API_URL}/api/auth/exchange`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CLIENT_HEADERS },
       body: JSON.stringify({ code }),
     });
     if (!res.ok) throw new Error("Google sign-in failed: code exchange error.");

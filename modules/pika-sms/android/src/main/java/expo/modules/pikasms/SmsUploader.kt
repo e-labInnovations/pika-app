@@ -76,6 +76,7 @@ object SmsUploader {
       doOutput = true
       setRequestProperty("Content-Type", "application/json")
       setRequestProperty("Authorization", "JWT $token")
+      setRequestProperty("X-Pika-Client", "app")
     }
     return try {
       conn.outputStream.use { it.write(payload.toString().toByteArray()) }

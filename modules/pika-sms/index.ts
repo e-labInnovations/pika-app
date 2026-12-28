@@ -32,6 +32,21 @@ export type SmsStatus = {
   digestEnabled?: boolean;
 };
 
+export type PushStatus = {
+  /** The build has Firebase config (google-services.json), so it can get a push token. */
+  available: boolean;
+  /** The FCM token the server accepted for the signed-in user; null = not registered. */
+  pushToken: string | null;
+  /** When the token was last registered with the server; 0 = never. */
+  registeredAt: number;
+  /** When a server push last arrived; 0 = never. */
+  lastPushAt: number;
+  /** The server sends the 9 pm digest now, so the phone's own one stands down. */
+  serverDigest: boolean;
+};
+
+export type PushRegistration = { apiUrl: string; token: string; pushToken: string };
+
 type Native = {
   configure(config: SmsConfig): void;
   getStatus(): SmsStatus;
@@ -41,6 +56,11 @@ type Native = {
   openNotificationAccess(): boolean;
   setUpiAppsEnabled(enabled: boolean): void;
   setDigestEnabled?(enabled: boolean): void;
+  // Missing on builds from before server push (an OTA can reach them).
+  getPushToken?(): Promise<string | null>;
+  setPushRegistration?(config: PushRegistration): void;
+  clearPushRegistration?(): void;
+  getPushStatus?(): PushStatus;
 };
 
 /** Android-only native module; null on iOS/web and in Expo Go. */
@@ -58,4 +78,9 @@ export const PikaSms = {
   openNotificationAccess: (): boolean => native?.openNotificationAccess() ?? false,
   setUpiAppsEnabled: (enabled: boolean) => native?.setUpiAppsEnabled(enabled),
   setDigestEnabled: (enabled: boolean) => native?.setDigestEnabled?.(enabled),
+  /** This phone's FCM token; null without Firebase config, Play services, or on older builds. */
+  getPushToken: async (): Promise<string | null> => (native?.getPushToken ? native.getPushToken() : null),
+  setPushRegistration: (config: PushRegistration) => native?.setPushRegistration?.(config),
+  clearPushRegistration: () => native?.clearPushRegistration?.(),
+  getPushStatus: (): PushStatus | null => native?.getPushStatus?.() ?? null,
 };
