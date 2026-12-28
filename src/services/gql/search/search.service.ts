@@ -1,3 +1,4 @@
+import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { InsightsDocument, SearchSummaryDocument } from '../types/graphql';
 
@@ -36,4 +37,36 @@ export const useInsights = () => {
     fetchPolicy: 'cache-and-network',
   });
   return { insights: (data?.insights ?? []) as Insight[], loading, refetch };
+};
+
+export type PeriodTotals = { count: number; out: number; in: number; moved: number };
+export type HistoryTotals = {
+  /** Local days with transactions, "2026-12-24", oldest first. */
+  days: ({ day: string } & PeriodTotals)[];
+  /** Local months with transactions, "2026-12", oldest first. */
+  months: ({ month: string } & PeriodTotals)[];
+};
+
+// The result is JSON, so a plain document (no codegen) loses nothing.
+const HistoryTotalsDocument = gql`
+  query HistoryTotals($where: SearchJSON, $from: String!, $to: String!) {
+    historyTotals(where: $where, from: $from, to: $to)
+  }
+`;
+
+/**
+ * Exact per-day and per-month totals between from and to for the History list
+ * (same where as the list), so a day split across pages still shows its full totals.
+ */
+export const useHistoryTotals = (
+  where: Record<string, unknown> | undefined,
+  from: string | null,
+  to: string | null,
+) => {
+  const { data } = useQuery<{ historyTotals: HistoryTotals }>(HistoryTotalsDocument, {
+    variables: { where: where ?? null, from: from ?? '', to: to ?? '' },
+    skip: !from || !to,
+    fetchPolicy: 'cache-and-network',
+  });
+  return (data?.historyTotals ?? null) as HistoryTotals | null;
 };

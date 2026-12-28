@@ -56,7 +56,8 @@ import { useGetCategories } from "@/services/gql/categories/categories.service";
 import { useGetTags } from "@/services/gql/tags/tags.service";
 import { useGetPeople } from "@/services/gql/people/people.service";
 import { useGetAccounts } from "@/services/gql/accounts/accounts.service";
-import { useSearchSummary } from "@/services/gql/search/search.service";
+import { useHistoryTotals, useSearchSummary } from "@/services/gql/search/search.service";
+import type { PeriodTotals } from "@/services/gql/search/search.service";
 import { SearchSummaryPanel } from "@/components/history/SearchSummaryPanel";
 import { exportTransactionsCsv } from "@/lib/export-transactions";
 import {
@@ -218,9 +219,13 @@ function monthOfRange(from: string, to: string): string | null {
 
 type SwipeableRef = { current: SwipeableMethods | null };
 
-type DaySummary = { count: number; out: number; in: number; moved: number };
+type DaySummary = PeriodTotals;
+
+/** A month's totals and how its spending compares with the month before. */
+type MonthInfo = { label: string; totals: PeriodTotals | null; compare: string | null };
 
 type ListItem =
+  | { kind: "month"; month: MonthInfo; key: string }
   | { kind: "header"; title: string; weekday: string; key: string }
   | { kind: "summary"; summary: DaySummary; key: string }
   | {
@@ -526,6 +531,81 @@ function TransactionRow({
 // ── Date Group Header ─────────────────────────────────────────────────────────
 
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const pad2 = (n: number) => String(n).padStart(2, "0");
+/** Local "2026-12-24". */
+const dayKeyOf = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+/** Local "2026-12". */
+const monthKeyOf = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+
+/**
+ * "12% less than Nov" for a month's spending against the month before. The current
+ * month is compared with the month before up to the same day ("so far").
+ */
+function compareMonths(
+  month: string,
+  out: number,
+  monthOut: Map<string, number>,
+  dayOut: Map<string, number>,
+): string | null {
+  const [y, m] = month.split("-").map(Number);
+  const prev = new Date(y, m - 2, 1);
+  const prevKey = monthKeyOf(prev);
+  const prevName = MONTH_NAMES[prev.getMonth()].slice(0, 3);
+  const now = new Date();
+  const current = month === monthKeyOf(now);
+  let base = monthOut.get(prevKey) ?? 0;
+  if (current) {
+    base = 0;
+    for (const [day, v] of dayOut) {
+      if (day.startsWith(prevKey) && Number(day.slice(8)) <= now.getDate()) base += v;
+    }
+  }
+  if (base <= 0) return null;
+  const pct = Math.round(((out - base) / base) * 100);
+  const suffix = current ? " so far" : "";
+  if (pct === 0) return `Same as ${prevName}${suffix}`;
+  return `${Math.abs(pct)}% ${pct < 0 ? "less" : "more"} than ${prevName}${suffix}`;
+}
+
+/** Month heading over the History list: name, totals and the change from last month. */
+function MonthHeader({ month }: { month: MonthInfo }) {
+  const C = useColors();
+  const fmt = useFormatMoney();
+  const t = month.totals;
+  return (
+    <View className="px-5 pt-6 pb-1">
+      <View className="flex-row items-center justify-between" style={{ columnGap: 12 }}>
+        <Text className="text-[17px] font-black tracking-[-0.3px] text-on-surface">{month.label}</Text>
+        {t && (
+          <View className="flex-row flex-wrap items-center justify-end" style={{ columnGap: 12, rowGap: 2, flexShrink: 1 }}>
+            {t.out > 0 && (
+              <View className="flex-row items-center gap-1" accessibilityLabel={`Paid out ${fmt(t.out)}`}>
+                <DynamicIcon name="arrow-up-right" size={13} color="#ef4444" />
+                <Text style={{ fontSize: 13, fontWeight: "800", color: "#ef4444" }}>{fmt(t.out)}</Text>
+              </View>
+            )}
+            {t.in > 0 && (
+              <View className="flex-row items-center gap-1" accessibilityLabel={`Received ${fmt(t.in)}`}>
+                <DynamicIcon name="arrow-down-left" size={13} color="#10b981" />
+                <Text style={{ fontSize: 13, fontWeight: "800", color: "#10b981" }}>{fmt(t.in)}</Text>
+              </View>
+            )}
+          </View>
+        )}
+      </View>
+      {t && (
+        <Text className="text-[11px] mt-0.5" style={{ color: C.onSurfaceVariant }}>
+          {t.count} transaction{t.count !== 1 ? "s" : ""}
+          {month.compare ? ` · ${month.compare}` : ""}
+        </Text>
+      )}
+    </View>
+  );
+}
 
 function DateHeader({ title, weekday }: { title: string; weekday: string }) {
   const C = useColors();
@@ -958,6 +1038,51 @@ export default function HistoryScreen() {
   const listItems: ListItem[] = [];
   const displayTransactions = sortedTransactions ?? transactions;
 
+  // Exact totals for the loaded months (and the month before, for the comparison),
+  // so a day or month split across pages still adds up. Until they load, the day
+  // strips add up the loaded rows.
+  const [totalsFrom, totalsTo] = useMemo(() => {
+    if (!groupByDate || !displayTransactions?.length) return [null, null];
+    let min = Infinity;
+    let max = -Infinity;
+    for (const t of displayTransactions) {
+      const ms = new Date(t.date).getTime();
+      if (ms < min) min = ms;
+      if (ms > max) max = ms;
+    }
+    // A wrongly future-dated row (bank SMS with the wrong year) must not push the
+    // range past this month; those rows keep their row sums.
+    const last = new Date(Math.min(max, Date.now()));
+    const to = new Date(last.getFullYear(), last.getMonth() + 1, 0, 23, 59, 59, 999);
+    const first = new Date(min);
+    let from = new Date(first.getFullYear(), first.getMonth() - 1, 1);
+    // The server takes at most ~13 months per call; older months fall back to row sums.
+    const earliest = new Date(last.getFullYear(), last.getMonth() - 12, 1);
+    if (from < earliest) from = earliest;
+    if (from > to) return [null, null];
+    return [from.toISOString(), to.toISOString()];
+  }, [groupByDate, displayTransactions]);
+  const historyTotals = useHistoryTotals(
+    where as Record<string, unknown> | undefined,
+    totalsFrom,
+    totalsTo,
+  );
+  const exact = useMemo(() => {
+    const days = new Map<string, PeriodTotals>();
+    const months = new Map<string, PeriodTotals>();
+    const dayOut = new Map<string, number>();
+    const monthOut = new Map<string, number>();
+    for (const d of historyTotals?.days ?? []) {
+      days.set(d.day, d);
+      dayOut.set(d.day, d.out);
+    }
+    for (const m of historyTotals?.months ?? []) {
+      months.set(m.month, m);
+      monthOut.set(m.month, m.out);
+    }
+    return { days, months, dayOut, monthOut };
+  }, [historyTotals]);
+
   if (groupByDate) {
     const groupMap = new Map<string, TransactionFieldsFragment[]>();
     for (const t of displayTransactions ?? []) {
@@ -965,8 +1090,24 @@ export default function HistoryScreen() {
       if (!groupMap.has(key)) groupMap.set(key, []);
       groupMap.get(key)!.push(t);
     }
+    let lastMonth = "";
     for (const [title, group] of groupMap) {
-      const weekday = WEEKDAYS[new Date(group[0].date).getDay()];
+      const first = new Date(group[0].date);
+      const monthKey = monthKeyOf(first);
+      if (monthKey !== lastMonth) {
+        lastMonth = monthKey;
+        const totals = exact.months.get(monthKey) ?? null;
+        listItems.push({
+          kind: "month",
+          month: {
+            label: `${MONTH_NAMES[first.getMonth()]} ${first.getFullYear()}`,
+            totals,
+            compare: totals ? compareMonths(monthKey, totals.out, exact.monthOut, exact.dayOut) : null,
+          },
+          key: `m-${monthKey}`,
+        });
+      }
+      const weekday = WEEKDAYS[first.getDay()];
       listItems.push({ kind: "header", title, weekday, key: `h-${title}` });
       const summary: DaySummary = { count: group.length, out: 0, in: 0, moved: 0 };
       for (const t of group) {
@@ -976,7 +1117,11 @@ export default function HistoryScreen() {
         else if (t.type === Transaction_type.transfer) summary.moved += amt;
         else summary.out += amt;
       }
-      listItems.push({ kind: "summary", summary, key: `s-${title}` });
+      listItems.push({
+        kind: "summary",
+        summary: exact.days.get(dayKeyOf(first)) ?? summary,
+        key: `s-${title}`,
+      });
     }
   } else {
     for (const t of displayTransactions ?? []) {
@@ -1231,6 +1376,7 @@ export default function HistoryScreen() {
             ) : null
           }
           renderItem={({ item, index }) => {
+            if (item.kind === "month") return <MonthHeader month={item.month} />;
             if (item.kind === "header")
               return <DateHeader title={item.title} weekday={item.weekday} />;
             if (item.kind === "summary")

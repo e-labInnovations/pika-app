@@ -69,6 +69,8 @@ export const TRANSACTION_REFETCH_QUERIES = [
   'GetBalanceChecks',
   // Paid reminders move on to next month
   'GetRecurringOverview',
+  // History's exact day and month totals
+  'HistoryTotals',
 ];
 
 export const useCreateTransaction = () => {
