@@ -25,11 +25,17 @@ export function getPushStatus() {
   return PikaSms.getPushStatus();
 }
 
-async function send(method: "POST" | "DELETE", authToken: string, body: object, timeoutMs = TIMEOUT_MS): Promise<Response> {
+async function send(
+  method: "POST" | "DELETE",
+  authToken: string,
+  body: object,
+  timeoutMs = TIMEOUT_MS,
+  path = "/api/push/register",
+): Promise<Response> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    return await fetch(`${API_URL}/api/push/register`, {
+    return await fetch(`${API_URL}${path}`, {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -82,6 +88,19 @@ async function doRegister(force: boolean, current: () => boolean): Promise<boole
   if (!res.ok || !current()) return false;
   PikaSms.setPushRegistration({ apiUrl: API_URL, token: authToken, pushToken });
   return true;
+}
+
+/**
+ * A Pika notification was tapped (its link carried the push-log id, see
+ * src/app/+native-intent.tsx): POST /api/push/opened, which records the first open on the
+ * server. Best effort, never throws; signed out, it does nothing.
+ */
+export async function reportPushOpened(logId: string): Promise<void> {
+  try {
+    const authToken = await tokenManager.getValidToken();
+    if (!authToken) return;
+    await send("POST", authToken, { logId }, TIMEOUT_MS, "/api/push/opened");
+  } catch {}
 }
 
 /**

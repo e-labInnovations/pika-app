@@ -52,16 +52,33 @@ class PikaMessagingService : FirebaseMessagingService() {
 
 /**
  * Draws a server push. Data-only messages (the contract in pika-v2 .scratch/push-plan.md):
- * `kind` digest | bills | balance | weekly | transaction | announcement, `title`, `body`, `tag` (a newer
- * push with the same tag replaces the older), `url` (in-app path opened on tap),
+ * `kind` digest | bills | balance | weekly | transaction | announcement | sms_sync, `title`,
+ * `body`, `tag` (a newer push with the same tag replaces the older), `url` (in-app path
+ * opened on tap), `logId` (the server's push-log row: a tap reports it as opened),
  * optional `image` (signed PNG URL), `card` (transaction: the SMS card summary JSON),
  * `pending` / `total` (digest).
+ *
+ * `sms_sync` is silent: the server saw no bank SMS from this phone for a day (a battery
+ * manager may have stopped Pika), so it runs the inbox catch-up and shows nothing.
  */
 @SuppressLint("MissingPermission")
 object PikaPush {
   /** In-app paths only: "/", "/sms", "/transactions/abc?x=1". No scheme, no "//host". */
   const val PATH_PATTERN = """^/(?!/)[A-Za-z0-9_\-./?=&%+~:]*$"""
   private val PATH = Regex(PATH_PATTERN)
+
+  /**
+   * Query parameter on a push's tap target carrying its push-log id; the app strips it
+   * and reports the open (src/app/+native-intent.tsx). Mirrored by OPEN_PARAM in
+   * src/lib/push-decide.ts.
+   */
+  const val OPEN_PARAM = "pikaPush"
+  private val LOG_ID = Regex("^[0-9A-Fa-f-]{36}$")
+
+  // The wake-up's upload must fit in onMessageReceived's time; what doesn't goes to SmsUploadWorker.
+  private const val SYNC_READ_TIMEOUT_MS = 6_000
+  private const val SYNC_LOCK_WAIT_MS = 1_000L
+  private const val OPENED_TIMEOUT_MS = 5_000
 
   // Firebase gives onMessageReceived about 20 s; the picture and the live digest fit well inside.
   private const val IMAGE_BUDGET_MS = 8_000L
@@ -85,14 +102,19 @@ object PikaPush {
     store.lastPushAt = System.currentTimeMillis()
 
     val kind = data["kind"]?.trim()
+    if (kind == "sms_sync") {
+      syncInbox(context, store)
+      return
+    }
     val title = data["title"]?.trim().orEmpty()
     val body = data["body"]?.trim().orEmpty()
     val tag = data["tag"]?.trim()?.takeIf { it.isNotEmpty() } ?: kind ?: "push"
-    val uri = uriFor(data["url"])
+    val logId = data["logId"]?.trim()?.takeIf { LOG_ID.matches(it) }
+    val uri = withOpenTag(uriFor(data["url"]), logId)
     val image = data["image"]?.trim()?.takeIf { it.isNotEmpty() }
 
     when (kind) {
-      "digest" -> digest(context, store, data)
+      "digest" -> digest(context, store, data, uri, logId)
       "transaction" -> transaction(context, tag, data, uri, title, body)
       "bills" -> simple(context, BILLS, idFor(tag), title, body, uri, image, NotificationCompat.CATEGORY_REMINDER)
       "balance" -> simple(context, BALANCE, balanceId(tag), title, body, uri, image, NotificationCompat.CATEGORY_STATUS)
@@ -111,6 +133,22 @@ object PikaPush {
     return "pika://" + p.removePrefix("/")
   }
 
+  /** "pika://sms" + id → "pika://sms?pikaPush=<id>" (no id: unchanged). */
+  fun withOpenTag(uri: String, logId: String?): String {
+    if (logId.isNullOrEmpty()) return uri
+    return uri + (if (uri.contains('?')) "&" else "?") + OPEN_PARAM + "=" + logId
+  }
+
+  /**
+   * The server's wake-up: the same inbox catch-up a messages-app notification starts
+   * (UpiNotificationListener), run here on Firebase's thread, plus whatever was already
+   * queued. No notification. The time is kept for Settings → Bank SMS.
+   */
+  private fun syncInbox(context: Context, store: SmsStore) {
+    store.lastServerWakeAt = System.currentTimeMillis()
+    UpiNotificationListener.catchUpNow(context, SYNC_READ_TIMEOUT_MS, SYNC_LOCK_WAIT_MS, uploadQueued = true)
+  }
+
   private fun idFor(tag: String) = "push:$tag".hashCode()
 
   /** "balance-<accountId>" shares the id of the phone's own alert for that account, so one replaces the other. */
@@ -125,7 +163,7 @@ object PikaPush {
    * updates it without a second sound. (lastDigestDay alone can't tell: the phone's digest
    * also sets it when it posted nothing.)
    */
-  private fun digest(context: Context, store: SmsStore, data: Map<String, String>) {
+  private fun digest(context: Context, store: SmsStore, data: Map<String, String>, uri: String, logId: String?) {
     val today = SmsDigest.today()
     val alreadyShown = store.digestPostedDay == today
     store.lastDigestDay = today
@@ -150,7 +188,7 @@ object PikaPush {
       SmsNotifier.cancelDigest(context)
       return
     }
-    SmsNotifier.notifyDigest(context, digest, silent = alreadyShown)
+    SmsNotifier.notifyDigest(context, digest, silent = alreadyShown, uri = uri, logId = logId)
   }
 
   private fun transaction(context: Context, tag: String, data: Map<String, String>, uri: String, title: String, body: String) {
@@ -211,6 +249,35 @@ object PikaPush {
     nm.createNotificationChannel(
       NotificationChannel(channel.id, channel.name, channel.importance).apply { description = channel.description },
     )
+  }
+
+  /**
+   * POST /api/push/opened { logId }: a notification action was used without opening Pika
+   * (the app reports taps that open it). Best effort, blocking: call it off the main thread.
+   */
+  fun reportOpened(context: Context, logId: String) {
+    if (!LOG_ID.matches(logId)) return
+    val store = SmsStore(context)
+    val apiUrl = store.apiUrl
+    val authToken = store.token
+    if (store.pushToken.isNullOrBlank() || apiUrl.isNullOrBlank() || authToken.isNullOrBlank()) return
+    runCatching {
+      val conn = (URL(apiUrl.trimEnd('/') + "/api/push/opened").openConnection() as HttpURLConnection).apply {
+        requestMethod = "POST"
+        connectTimeout = OPENED_TIMEOUT_MS
+        readTimeout = OPENED_TIMEOUT_MS
+        doOutput = true
+        setRequestProperty("Content-Type", "application/json")
+        setRequestProperty("Authorization", "JWT $authToken")
+        setRequestProperty("X-Pika-Client", "app")
+      }
+      try {
+        conn.outputStream.use { it.write(JSONObject().put("logId", logId).toString().toByteArray()) }
+        conn.responseCode
+      } finally {
+        conn.disconnect()
+      }
+    }
   }
 
   /**

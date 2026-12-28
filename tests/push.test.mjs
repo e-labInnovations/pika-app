@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createRegistrationGate, needsRegistration, REGISTER_EVERY_MS } from "../src/lib/push-decide.ts";
+import { createRegistrationGate, needsRegistration, OPEN_PARAM, REGISTER_EVERY_MS, splitOpenTag } from "../src/lib/push-decide.ts";
 import { hasAndroidClient } from "../scripts/google-services.cjs";
 
 const now = Date.parse("2026-12-28T10:00:00Z");
@@ -123,4 +123,28 @@ test("google-services.json is used only when it has a client for the package", (
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// Open tracking: PikaPush.withOpenTag adds the push-log id to the tap target; the app
+// (+native-intent.tsx) strips it with splitOpenTag. Both sides must use the same name.
+const LOG = "6f1c2a7e-3b4d-4e5f-9a8b-0c1d2e3f4a5b";
+const kotlinParam = src.match(/const val OPEN_PARAM = "(.*?)"/);
+const withOpenTag = (uri, id) => (id ? uri + (uri.includes("?") ? "&" : "?") + kotlinParam[1] + "=" + id : uri);
+
+test("the open parameter is the same in Kotlin and JS", () => {
+  assert.ok(kotlinParam, "OPEN_PARAM not found in PikaPush.kt");
+  assert.equal(kotlinParam[1], OPEN_PARAM);
+});
+
+test("a tapped push's log id is split off its link, the rest kept", () => {
+  for (const uri of ["pika://", "pika://sms", "pika://transactions/abc", "pika://analytics/categories?range=week"]) {
+    assert.deepEqual(splitOpenTag(withOpenTag(uri, LOG)), { path: uri, logId: LOG });
+  }
+  assert.deepEqual(splitOpenTag(`/sms?a=1&${OPEN_PARAM}=${LOG}&b=2#x`), { path: "/sms?a=1&b=2#x", logId: LOG });
+});
+
+test("links without a valid log id pass unchanged (a bad id is dropped)", () => {
+  assert.deepEqual(splitOpenTag("pika://sms"), { path: "pika://sms", logId: null });
+  assert.deepEqual(splitOpenTag("/analytics/categories?range=week"), { path: "/analytics/categories?range=week", logId: null });
+  assert.deepEqual(splitOpenTag(`pika://sms?${OPEN_PARAM}=nope`), { path: "pika://sms", logId: null });
 });

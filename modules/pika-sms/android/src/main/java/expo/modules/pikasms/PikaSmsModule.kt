@@ -67,6 +67,7 @@ class PikaSmsModule : Module() {
         "lastInboxScan" to store.lastInboxScan.toDouble(),
         "lastReceivedAt" to store.lastReceivedAt.toDouble(),
         "lastUploadAt" to store.lastUploadAt.toDouble(),
+        "lastServerWakeAt" to store.lastServerWakeAt.toDouble(),
         "batteryUnrestricted" to batteryUnrestricted(),
         "canReceive" to granted(Manifest.permission.RECEIVE_SMS),
         "canRead" to granted(Manifest.permission.READ_SMS),

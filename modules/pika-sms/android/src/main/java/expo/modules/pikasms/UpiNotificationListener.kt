@@ -97,15 +97,26 @@ class UpiNotificationListener : NotificationListenerService() {
 
     private fun scanAndUpload() {
       val context = appContext ?: return
-      Thread {
-        val added = runCatching { InboxScanner.scan(context) }.getOrDefault(0)
-        if (added <= 0) return@Thread
-        val store = SmsStore(context)
-        store.lastReceivedAt = System.currentTimeMillis()
-        val outcome = runCatching { SmsUploader.upload(context, readTimeoutMs = UPLOAD_TIMEOUT_MS, waitMs = LOCK_WAIT_MS) }
-          .getOrDefault(SmsUploader.Outcome.RETRY)
-        if (outcome == SmsUploader.Outcome.RETRY) SmsUploadWorker.schedule(context)
-      }.start()
+      Thread { catchUpNow(context, UPLOAD_TIMEOUT_MS, LOCK_WAIT_MS) }.start()
+    }
+
+    /**
+     * The inbox catch-up: queues bank SMS that reached the inbox since the last scan and
+     * uploads them; what doesn't go now is left to SmsUploadWorker. Blocking, so call it
+     * off the main thread. `uploadQueued`: upload SMS already waiting in the queue even
+     * when the scan finds nothing new (the server's wake-up push, PikaPush). Returns how
+     * many were newly queued.
+     */
+    fun catchUpNow(context: Context, readTimeoutMs: Int, waitMs: Long, uploadQueued: Boolean = false): Int {
+      val store = SmsStore(context)
+      if (!store.enabled) return 0
+      val added = runCatching { InboxScanner.scan(context) }.getOrDefault(0)
+      if (added > 0) store.lastReceivedAt = System.currentTimeMillis()
+      else if (!uploadQueued || store.queue().isEmpty()) return 0
+      val outcome = runCatching { SmsUploader.upload(context, readTimeoutMs = readTimeoutMs, waitMs = waitMs) }
+        .getOrDefault(SmsUploader.Outcome.RETRY)
+      if (outcome == SmsUploader.Outcome.RETRY) SmsUploadWorker.schedule(context)
+      return added
     }
 
     /** `when` unless it's unset or implausible (more than a minute after, or a week before, posting). */

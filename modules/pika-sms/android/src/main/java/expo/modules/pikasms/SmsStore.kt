@@ -108,6 +108,14 @@ class SmsStore(context: Context) {
     set(v) = prefs.edit().putLong("lastPushAt", v).apply()
 
   /**
+   * When the server's silent wake-up push (`sms_sync`: no bank SMS uploaded for a while)
+   * last arrived and ran the inbox catch-up; 0 = never.
+   */
+  var lastServerWakeAt: Long
+    get() = prefs.getLong("lastServerWakeAt", 0L)
+    set(v) = prefs.edit().putLong("lastServerWakeAt", v).apply()
+
+  /**
    * The server is sending pushes to this phone: registered, and one arrived in the last
    * 8 days (the Sunday summary alone arrives weekly). Then the server sends the 9 pm
    * digest and the phone's own one stands down; if pushes stop (server without Firebase

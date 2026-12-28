@@ -173,7 +173,11 @@ object SmsNotifier {
    * The evening digest: "4 bank SMS to review · ₹1,250.00", the newest five as lines,
    * and "Add all N" when some are complete.
    */
-  fun notifyDigest(context: Context, digest: JSONObject, silent: Boolean = false) {
+  /**
+   * `uri`: the tap target (a server push's carries its push-log id, see PikaPush.withOpenTag);
+   * `logId`: that push's id, reported as opened when "Add all" is used without opening Pika.
+   */
+  fun notifyDigest(context: Context, digest: JSONObject, silent: Boolean = false, uri: String = "pika://sms", logId: String? = null) {
     if (!canNotify(context)) return
     ensureChannel(context)
     val pending = digest.optInt("pending")
@@ -195,16 +199,17 @@ object SmsNotifier {
     }
     if (pending > lines && lines > 0) style.setSummaryText("+${pending - lines} more")
 
-    val builder = base(context, title, text).setStyle(style).setNumber(pending)
+    val builder = base(context, title, text, uri).setStyle(style).setNumber(pending)
     if (complete > 0) {
       val intent = Intent(context, SmsActionReceiver::class.java)
         .setAction(SmsActionReceiver.ACTION_CONFIRM_ALL)
         .putExtra(SmsActionReceiver.EXTRA_PENDING, pending)
         .putExtra(SmsActionReceiver.EXTRA_COMPLETE, complete)
+        .putExtra(SmsActionReceiver.EXTRA_LOG_ID, logId)
       val pi = PendingIntent.getBroadcast(context, DIGEST_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
       builder.addAction(NotificationCompat.Action.Builder(0, "Add all $complete", pi).build())
     }
-    builder.addAction(openAction(context, "pika://sms"))
+    builder.addAction(openAction(context, uri))
     // Silent: the server's push updating a digest the phone already showed tonight.
     if (silent) builder.setSilent(true)
     NotificationManagerCompat.from(context).notify(DIGEST_ID, builder.build())

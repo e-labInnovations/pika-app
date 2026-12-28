@@ -15,6 +15,17 @@ class SmsActionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     // "Add all N" on the evening digest is about no one SMS.
     if (intent.action == ACTION_CONFIRM_ALL) {
+      // On a server push's digest: using it counts as opening the push.
+      intent.getStringExtra(EXTRA_LOG_ID)?.let { logId ->
+        val done = goAsync()
+        Thread {
+          try {
+            PikaPush.reportOpened(context, logId)
+          } finally {
+            done.finish()
+          }
+        }.start()
+      }
       val complete = intent.getIntExtra(EXTRA_COMPLETE, 0)
       SmsNotifier.notifyDigestSending(context, if (complete > 0) "Adding $complete…" else "Adding…")
       SmsConfirmAllWorker.enqueue(context, intent.getIntExtra(EXTRA_PENDING, 0))
@@ -61,6 +72,7 @@ class SmsActionReceiver : BroadcastReceiver() {
     const val EXTRA_PICK = "pick"
     const val EXTRA_PENDING = "pending"
     const val EXTRA_COMPLETE = "complete"
+    const val EXTRA_LOG_ID = "pushLogId"
     const val KEY_REPLY = "reply_text"
   }
 }

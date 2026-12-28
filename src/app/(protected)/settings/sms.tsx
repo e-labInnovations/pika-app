@@ -202,6 +202,10 @@ export default function SmsSettingsScreen() {
                   value={status.lastUploadAt ? formatRelativeShort(new Date(status.lastUploadAt)) : "Never"}
                 />
                 <Row
+                  label="Last server wake-up"
+                  value={status.lastServerWakeAt ? formatRelativeShort(new Date(status.lastServerWakeAt)) : "Never"}
+                />
+                <Row
                   label="Inbox last checked"
                   value={status.lastInboxScan ? formatRelativeShort(new Date(status.lastInboxScan)) : "Never"}
                 />

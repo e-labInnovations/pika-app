@@ -18,6 +18,8 @@ export type Scalars = {
   AITransactionData: { input: any; output: any; }
   /** { transaction: { id, title, amount, date, type }, current, suggested, score } */
   CategoryReviewItem: { input: any; output: any; }
+  /** Settings → Clean up results (JSON) */
+  CleanupJSON: { input: any; output: any; }
   /** A date-time string at UTC, such as 2007-12-03T10:15:30Z, compliant with the `date-time` format outlined in section 5.6 of the RFC 3339 profile of the ISO 8601 standard for representation of dates and times using the Gregorian calendar. */
   DateTime: { input: any; output: any; }
   /** A field whose value conforms to the standard internet email address format as specified in HTML Spec: https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address. */
@@ -94,6 +96,7 @@ export type Access = {
   canAccessAdmin: Scalars['Boolean']['output'];
   captured_sms?: Maybe<captured_smsAccess>;
   categories?: Maybe<categoriesAccess>;
+  duplicate_dismissals?: Maybe<duplicate_dismissalsAccess>;
   media?: Maybe<mediaAccess>;
   oauth_accounts?: Maybe<oauth_accountsAccess>;
   oauth_codes?: Maybe<oauth_codesAccess>;
@@ -103,6 +106,9 @@ export type Access = {
   payload_mcp_api_keys?: Maybe<payload_mcp_api_keysAccess>;
   payload_preferences?: Maybe<payload_preferencesAccess>;
   people?: Maybe<peopleAccess>;
+  push_campaigns?: Maybe<push_campaignsAccess>;
+  push_devices?: Maybe<push_devicesAccess>;
+  push_log?: Maybe<push_logAccess>;
   reminders?: Maybe<remindersAccess>;
   tags?: Maybe<tagsAccess>;
   transaction_embeddings?: Maybe<transaction_embeddingsAccess>;
@@ -7044,6 +7050,8 @@ export type ConfirmSmsResult = {
   __typename?: 'ConfirmSmsResult';
   /** Purchase a refund was linked to, if any */
   linked?: Maybe<Scalars['String']['output']>;
+  /** Loans/shares this credit was linked to as their repayment (exact match only); remove the link to undo */
+  repaid?: Maybe<Array<Scalars['String']['output']>>;
   /** ID of the created transaction */
   transaction: Scalars['String']['output'];
 };
@@ -7070,6 +7078,492 @@ export type DashboardResult = {
   balanceChangePercent?: Maybe<Scalars['Float']['output']>;
   monthlyPulse: MonthlyPulse;
   totalBalance: Scalars['Float']['output'];
+};
+
+export type DuplicateDismissal = {
+  __typename?: 'DuplicateDismissal';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['String']['output'];
+  ids: Scalars['JSON']['output'];
+  kind: DuplicateDismissal_kind;
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+  user: User;
+};
+
+export enum DuplicateDismissalUpdate_kind_MutationInput {
+  categories = 'categories',
+  transactions = 'transactions',
+  unused_category = 'unused_category'
+}
+
+export type DuplicateDismissal_createdAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type DuplicateDismissal_id_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type DuplicateDismissal_ids_operator = {
+  contains?: InputMaybe<Scalars['JSON']['input']>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  intersects?: InputMaybe<Scalars['JSON']['input']>;
+  like?: InputMaybe<Scalars['JSON']['input']>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  within?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export enum DuplicateDismissal_kind {
+  categories = 'categories',
+  transactions = 'transactions',
+  unused_category = 'unused_category'
+}
+
+export enum DuplicateDismissal_kind_Input {
+  categories = 'categories',
+  transactions = 'transactions',
+  unused_category = 'unused_category'
+}
+
+export enum DuplicateDismissal_kind_MutationInput {
+  categories = 'categories',
+  transactions = 'transactions',
+  unused_category = 'unused_category'
+}
+
+export type DuplicateDismissal_kind_operator = {
+  all?: InputMaybe<Array<InputMaybe<DuplicateDismissal_kind_Input>>>;
+  equals?: InputMaybe<DuplicateDismissal_kind_Input>;
+  in?: InputMaybe<Array<InputMaybe<DuplicateDismissal_kind_Input>>>;
+  not_equals?: InputMaybe<DuplicateDismissal_kind_Input>;
+  not_in?: InputMaybe<Array<InputMaybe<DuplicateDismissal_kind_Input>>>;
+};
+
+export type DuplicateDismissal_updatedAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type DuplicateDismissal_user_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+};
+
+export type DuplicateDismissal_where = {
+  AND?: InputMaybe<Array<InputMaybe<DuplicateDismissal_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<DuplicateDismissal_where_or>>>;
+  createdAt?: InputMaybe<DuplicateDismissal_createdAt_operator>;
+  id?: InputMaybe<DuplicateDismissal_id_operator>;
+  ids?: InputMaybe<DuplicateDismissal_ids_operator>;
+  kind?: InputMaybe<DuplicateDismissal_kind_operator>;
+  updatedAt?: InputMaybe<DuplicateDismissal_updatedAt_operator>;
+  user?: InputMaybe<DuplicateDismissal_user_operator>;
+};
+
+export type DuplicateDismissal_where_and = {
+  AND?: InputMaybe<Array<InputMaybe<DuplicateDismissal_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<DuplicateDismissal_where_or>>>;
+  createdAt?: InputMaybe<DuplicateDismissal_createdAt_operator>;
+  id?: InputMaybe<DuplicateDismissal_id_operator>;
+  ids?: InputMaybe<DuplicateDismissal_ids_operator>;
+  kind?: InputMaybe<DuplicateDismissal_kind_operator>;
+  updatedAt?: InputMaybe<DuplicateDismissal_updatedAt_operator>;
+  user?: InputMaybe<DuplicateDismissal_user_operator>;
+};
+
+export type DuplicateDismissal_where_or = {
+  AND?: InputMaybe<Array<InputMaybe<DuplicateDismissal_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<DuplicateDismissal_where_or>>>;
+  createdAt?: InputMaybe<DuplicateDismissal_createdAt_operator>;
+  id?: InputMaybe<DuplicateDismissal_id_operator>;
+  ids?: InputMaybe<DuplicateDismissal_ids_operator>;
+  kind?: InputMaybe<DuplicateDismissal_kind_operator>;
+  updatedAt?: InputMaybe<DuplicateDismissal_updatedAt_operator>;
+  user?: InputMaybe<DuplicateDismissal_user_operator>;
+};
+
+export type DuplicateDismissals = {
+  __typename?: 'DuplicateDismissals';
+  docs: Array<DuplicateDismissal>;
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPrevPage: Scalars['Boolean']['output'];
+  limit: Scalars['Int']['output'];
+  nextPage?: Maybe<Scalars['Int']['output']>;
+  offset?: Maybe<Scalars['Int']['output']>;
+  page: Scalars['Int']['output'];
+  pagingCounter: Scalars['Int']['output'];
+  prevPage?: Maybe<Scalars['Int']['output']>;
+  totalDocs: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
+export type DuplicateDismissalsCreateAccess = {
+  __typename?: 'DuplicateDismissalsCreateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsCreateDocAccess = {
+  __typename?: 'DuplicateDismissalsCreateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsDeleteAccess = {
+  __typename?: 'DuplicateDismissalsDeleteAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsDeleteDocAccess = {
+  __typename?: 'DuplicateDismissalsDeleteDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsDocAccessFields = {
+  __typename?: 'DuplicateDismissalsDocAccessFields';
+  createdAt?: Maybe<DuplicateDismissalsDocAccessFields_createdAt>;
+  ids?: Maybe<DuplicateDismissalsDocAccessFields_ids>;
+  kind?: Maybe<DuplicateDismissalsDocAccessFields_kind>;
+  updatedAt?: Maybe<DuplicateDismissalsDocAccessFields_updatedAt>;
+  user?: Maybe<DuplicateDismissalsDocAccessFields_user>;
+};
+
+export type DuplicateDismissalsDocAccessFields_createdAt = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_createdAt';
+  create?: Maybe<DuplicateDismissalsDocAccessFields_createdAt_Create>;
+  delete?: Maybe<DuplicateDismissalsDocAccessFields_createdAt_Delete>;
+  read?: Maybe<DuplicateDismissalsDocAccessFields_createdAt_Read>;
+  update?: Maybe<DuplicateDismissalsDocAccessFields_createdAt_Update>;
+};
+
+export type DuplicateDismissalsDocAccessFields_createdAt_Create = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_createdAt_Delete = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_createdAt_Read = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_createdAt_Update = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_ids = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_ids';
+  create?: Maybe<DuplicateDismissalsDocAccessFields_ids_Create>;
+  delete?: Maybe<DuplicateDismissalsDocAccessFields_ids_Delete>;
+  read?: Maybe<DuplicateDismissalsDocAccessFields_ids_Read>;
+  update?: Maybe<DuplicateDismissalsDocAccessFields_ids_Update>;
+};
+
+export type DuplicateDismissalsDocAccessFields_ids_Create = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_ids_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_ids_Delete = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_ids_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_ids_Read = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_ids_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_ids_Update = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_ids_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_kind = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_kind';
+  create?: Maybe<DuplicateDismissalsDocAccessFields_kind_Create>;
+  delete?: Maybe<DuplicateDismissalsDocAccessFields_kind_Delete>;
+  read?: Maybe<DuplicateDismissalsDocAccessFields_kind_Read>;
+  update?: Maybe<DuplicateDismissalsDocAccessFields_kind_Update>;
+};
+
+export type DuplicateDismissalsDocAccessFields_kind_Create = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_kind_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_kind_Delete = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_kind_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_kind_Read = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_kind_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_kind_Update = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_kind_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_updatedAt = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_updatedAt';
+  create?: Maybe<DuplicateDismissalsDocAccessFields_updatedAt_Create>;
+  delete?: Maybe<DuplicateDismissalsDocAccessFields_updatedAt_Delete>;
+  read?: Maybe<DuplicateDismissalsDocAccessFields_updatedAt_Read>;
+  update?: Maybe<DuplicateDismissalsDocAccessFields_updatedAt_Update>;
+};
+
+export type DuplicateDismissalsDocAccessFields_updatedAt_Create = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_updatedAt_Delete = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_updatedAt_Read = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_updatedAt_Update = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_user = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_user';
+  create?: Maybe<DuplicateDismissalsDocAccessFields_user_Create>;
+  delete?: Maybe<DuplicateDismissalsDocAccessFields_user_Delete>;
+  read?: Maybe<DuplicateDismissalsDocAccessFields_user_Read>;
+  update?: Maybe<DuplicateDismissalsDocAccessFields_user_Update>;
+};
+
+export type DuplicateDismissalsDocAccessFields_user_Create = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_user_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_user_Delete = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_user_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_user_Read = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_user_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsDocAccessFields_user_Update = {
+  __typename?: 'DuplicateDismissalsDocAccessFields_user_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields = {
+  __typename?: 'DuplicateDismissalsFields';
+  createdAt?: Maybe<DuplicateDismissalsFields_createdAt>;
+  ids?: Maybe<DuplicateDismissalsFields_ids>;
+  kind?: Maybe<DuplicateDismissalsFields_kind>;
+  updatedAt?: Maybe<DuplicateDismissalsFields_updatedAt>;
+  user?: Maybe<DuplicateDismissalsFields_user>;
+};
+
+export type DuplicateDismissalsFields_createdAt = {
+  __typename?: 'DuplicateDismissalsFields_createdAt';
+  create?: Maybe<DuplicateDismissalsFields_createdAt_Create>;
+  delete?: Maybe<DuplicateDismissalsFields_createdAt_Delete>;
+  read?: Maybe<DuplicateDismissalsFields_createdAt_Read>;
+  update?: Maybe<DuplicateDismissalsFields_createdAt_Update>;
+};
+
+export type DuplicateDismissalsFields_createdAt_Create = {
+  __typename?: 'DuplicateDismissalsFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_createdAt_Delete = {
+  __typename?: 'DuplicateDismissalsFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_createdAt_Read = {
+  __typename?: 'DuplicateDismissalsFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_createdAt_Update = {
+  __typename?: 'DuplicateDismissalsFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_ids = {
+  __typename?: 'DuplicateDismissalsFields_ids';
+  create?: Maybe<DuplicateDismissalsFields_ids_Create>;
+  delete?: Maybe<DuplicateDismissalsFields_ids_Delete>;
+  read?: Maybe<DuplicateDismissalsFields_ids_Read>;
+  update?: Maybe<DuplicateDismissalsFields_ids_Update>;
+};
+
+export type DuplicateDismissalsFields_ids_Create = {
+  __typename?: 'DuplicateDismissalsFields_ids_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_ids_Delete = {
+  __typename?: 'DuplicateDismissalsFields_ids_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_ids_Read = {
+  __typename?: 'DuplicateDismissalsFields_ids_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_ids_Update = {
+  __typename?: 'DuplicateDismissalsFields_ids_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_kind = {
+  __typename?: 'DuplicateDismissalsFields_kind';
+  create?: Maybe<DuplicateDismissalsFields_kind_Create>;
+  delete?: Maybe<DuplicateDismissalsFields_kind_Delete>;
+  read?: Maybe<DuplicateDismissalsFields_kind_Read>;
+  update?: Maybe<DuplicateDismissalsFields_kind_Update>;
+};
+
+export type DuplicateDismissalsFields_kind_Create = {
+  __typename?: 'DuplicateDismissalsFields_kind_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_kind_Delete = {
+  __typename?: 'DuplicateDismissalsFields_kind_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_kind_Read = {
+  __typename?: 'DuplicateDismissalsFields_kind_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_kind_Update = {
+  __typename?: 'DuplicateDismissalsFields_kind_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_updatedAt = {
+  __typename?: 'DuplicateDismissalsFields_updatedAt';
+  create?: Maybe<DuplicateDismissalsFields_updatedAt_Create>;
+  delete?: Maybe<DuplicateDismissalsFields_updatedAt_Delete>;
+  read?: Maybe<DuplicateDismissalsFields_updatedAt_Read>;
+  update?: Maybe<DuplicateDismissalsFields_updatedAt_Update>;
+};
+
+export type DuplicateDismissalsFields_updatedAt_Create = {
+  __typename?: 'DuplicateDismissalsFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_updatedAt_Delete = {
+  __typename?: 'DuplicateDismissalsFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_updatedAt_Read = {
+  __typename?: 'DuplicateDismissalsFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_updatedAt_Update = {
+  __typename?: 'DuplicateDismissalsFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_user = {
+  __typename?: 'DuplicateDismissalsFields_user';
+  create?: Maybe<DuplicateDismissalsFields_user_Create>;
+  delete?: Maybe<DuplicateDismissalsFields_user_Delete>;
+  read?: Maybe<DuplicateDismissalsFields_user_Read>;
+  update?: Maybe<DuplicateDismissalsFields_user_Update>;
+};
+
+export type DuplicateDismissalsFields_user_Create = {
+  __typename?: 'DuplicateDismissalsFields_user_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_user_Delete = {
+  __typename?: 'DuplicateDismissalsFields_user_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_user_Read = {
+  __typename?: 'DuplicateDismissalsFields_user_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsFields_user_Update = {
+  __typename?: 'DuplicateDismissalsFields_user_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type DuplicateDismissalsReadAccess = {
+  __typename?: 'DuplicateDismissalsReadAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsReadDocAccess = {
+  __typename?: 'DuplicateDismissalsReadDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsUpdateAccess = {
+  __typename?: 'DuplicateDismissalsUpdateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type DuplicateDismissalsUpdateDocAccess = {
+  __typename?: 'DuplicateDismissalsUpdateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
 };
 
 export type Media = {
@@ -8379,6 +8873,7 @@ export type Mutation = {
   createBudget?: Maybe<Budget>;
   createCapturedSms?: Maybe<CapturedSms>;
   createCategory?: Maybe<Category>;
+  createDuplicateDismissal?: Maybe<DuplicateDismissal>;
   createMedia?: Maybe<Media>;
   createOauthAccount?: Maybe<OauthAccount>;
   createOauthCode?: Maybe<OauthCode>;
@@ -8388,6 +8883,9 @@ export type Mutation = {
   createPayloadMcpApiKey?: Maybe<PayloadMcpApiKey>;
   createPayloadPreference?: Maybe<PayloadPreference>;
   createPerson?: Maybe<Person>;
+  createPushCampaign?: Maybe<PushCampaign>;
+  createPushDevice?: Maybe<PushDevice>;
+  createPushLog?: Maybe<PushLog>;
   createReminder?: Maybe<Reminder>;
   createTag?: Maybe<Tag>;
   createTransaction?: Maybe<Transaction>;
@@ -8401,6 +8899,7 @@ export type Mutation = {
   deleteBudget?: Maybe<Budget>;
   deleteCapturedSms?: Maybe<CapturedSms>;
   deleteCategory?: Maybe<Category>;
+  deleteDuplicateDismissal?: Maybe<DuplicateDismissal>;
   deleteMedia?: Maybe<Media>;
   deleteOauthAccount?: Maybe<OauthAccount>;
   deleteOauthCode?: Maybe<OauthCode>;
@@ -8410,6 +8909,9 @@ export type Mutation = {
   deletePayloadMcpApiKey?: Maybe<PayloadMcpApiKey>;
   deletePayloadPreference?: Maybe<PayloadPreference>;
   deletePerson?: Maybe<Person>;
+  deletePushCampaign?: Maybe<PushCampaign>;
+  deletePushDevice?: Maybe<PushDevice>;
+  deletePushLog?: Maybe<PushLog>;
   deleteReminder?: Maybe<Reminder>;
   deleteTag?: Maybe<Tag>;
   deleteTransaction?: Maybe<Transaction>;
@@ -8418,12 +8920,14 @@ export type Mutation = {
   deleteUser?: Maybe<User>;
   deleteUserSetting?: Maybe<UserSetting>;
   dismissCapturedSms?: Maybe<Scalars['Boolean']['output']>;
+  dismissDuplicates?: Maybe<Scalars['Boolean']['output']>;
   duplicateAccount?: Maybe<Account>;
   duplicateAiPrompt?: Maybe<AiPrompt>;
   duplicateAiUsage?: Maybe<AiUsage>;
   duplicateBudget?: Maybe<Budget>;
   duplicateCapturedSms?: Maybe<CapturedSms>;
   duplicateCategory?: Maybe<Category>;
+  duplicateDuplicateDismissal?: Maybe<DuplicateDismissal>;
   duplicateMedia?: Maybe<Media>;
   duplicateOauthAccount?: Maybe<OauthAccount>;
   duplicateOauthCode?: Maybe<OauthCode>;
@@ -8432,6 +8936,9 @@ export type Mutation = {
   duplicatePayloadLockedDocument?: Maybe<PayloadLockedDocument>;
   duplicatePayloadPreference?: Maybe<PayloadPreference>;
   duplicatePerson?: Maybe<Person>;
+  duplicatePushCampaign?: Maybe<PushCampaign>;
+  duplicatePushDevice?: Maybe<PushDevice>;
+  duplicatePushLog?: Maybe<PushLog>;
   duplicateReminder?: Maybe<Reminder>;
   duplicateTag?: Maybe<Tag>;
   duplicateTransaction?: Maybe<Transaction>;
@@ -8441,10 +8948,13 @@ export type Mutation = {
   forgotPasswordUser: Scalars['Boolean']['output'];
   imageToTransaction?: Maybe<AITransactionResult>;
   importStatementRows?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  keepCategories?: Maybe<Scalars['Boolean']['output']>;
   loginUser?: Maybe<usersLoginResult>;
   logoutPayloadMcpApiKey?: Maybe<Scalars['String']['output']>;
   logoutUser?: Maybe<Scalars['String']['output']>;
   markCapturedSmsDuplicate?: Maybe<Scalars['Boolean']['output']>;
+  mergeCategories?: Maybe<Scalars['CleanupJSON']['output']>;
+  mergeDuplicates?: Maybe<Scalars['CleanupJSON']['output']>;
   parseStatement?: Maybe<Scalars['StatementJSON']['output']>;
   predictCategory?: Maybe<AICategoryPredictionResult>;
   refineCapturedSms?: Maybe<RefineSmsResult>;
@@ -8465,6 +8975,7 @@ export type Mutation = {
   updateBudget?: Maybe<Budget>;
   updateCapturedSms?: Maybe<CapturedSms>;
   updateCategory?: Maybe<Category>;
+  updateDuplicateDismissal?: Maybe<DuplicateDismissal>;
   updateMedia?: Maybe<Media>;
   updateOauthAccount?: Maybe<OauthAccount>;
   updateOauthCode?: Maybe<OauthCode>;
@@ -8474,6 +8985,9 @@ export type Mutation = {
   updatePayloadMcpApiKey?: Maybe<PayloadMcpApiKey>;
   updatePayloadPreference?: Maybe<PayloadPreference>;
   updatePerson?: Maybe<Person>;
+  updatePushCampaign?: Maybe<PushCampaign>;
+  updatePushDevice?: Maybe<PushDevice>;
+  updatePushLog?: Maybe<PushLog>;
   updateReminder?: Maybe<Reminder>;
   updateTag?: Maybe<Tag>;
   updateTransaction?: Maybe<Transaction>;
@@ -8523,6 +9037,12 @@ export type MutationcreateCapturedSmsArgs = {
 
 export type MutationcreateCategoryArgs = {
   data: mutationCategoryInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationcreateDuplicateDismissalArgs = {
+  data: mutationDuplicateDismissalInput;
   draft?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
@@ -8577,6 +9097,24 @@ export type MutationcreatePayloadPreferenceArgs = {
 
 export type MutationcreatePersonArgs = {
   data: mutationPersonInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationcreatePushCampaignArgs = {
+  data: mutationPushCampaignInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationcreatePushDeviceArgs = {
+  data: mutationPushDeviceInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationcreatePushLogArgs = {
+  data: mutationPushLogInput;
   draft?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
@@ -8659,6 +9197,12 @@ export type MutationdeleteCategoryArgs = {
 };
 
 
+export type MutationdeleteDuplicateDismissalArgs = {
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
 export type MutationdeleteMediaArgs = {
   id: Scalars['String']['input'];
   trash?: InputMaybe<Scalars['Boolean']['input']>;
@@ -8713,6 +9257,24 @@ export type MutationdeletePersonArgs = {
 };
 
 
+export type MutationdeletePushCampaignArgs = {
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationdeletePushDeviceArgs = {
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationdeletePushLogArgs = {
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
 export type MutationdeleteReminderArgs = {
   id: Scalars['String']['input'];
   trash?: InputMaybe<Scalars['Boolean']['input']>;
@@ -8760,6 +9322,11 @@ export type MutationdismissCapturedSmsArgs = {
 };
 
 
+export type MutationdismissDuplicatesArgs = {
+  ids: Array<Scalars['String']['input']>;
+};
+
+
 export type MutationduplicateAccountArgs = {
   data: mutationAccountInput;
   id: Scalars['String']['input'];
@@ -8792,6 +9359,12 @@ export type MutationduplicateCapturedSmsArgs = {
 
 export type MutationduplicateCategoryArgs = {
   data: mutationCategoryInput;
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationduplicateDuplicateDismissalArgs = {
+  data: mutationDuplicateDismissalInput;
   id: Scalars['String']['input'];
 };
 
@@ -8840,6 +9413,24 @@ export type MutationduplicatePayloadPreferenceArgs = {
 
 export type MutationduplicatePersonArgs = {
   data: mutationPersonInput;
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationduplicatePushCampaignArgs = {
+  data: mutationPushCampaignInput;
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationduplicatePushDeviceArgs = {
+  data: mutationPushDeviceInput;
+  id: Scalars['String']['input'];
+};
+
+
+export type MutationduplicatePushLogArgs = {
+  data: mutationPushLogInput;
   id: Scalars['String']['input'];
 };
 
@@ -8901,6 +9492,11 @@ export type MutationimportStatementRowsArgs = {
 };
 
 
+export type MutationkeepCategoriesArgs = {
+  ids: Array<Scalars['String']['input']>;
+};
+
+
 export type MutationloginUserArgs = {
   email: Scalars['String']['input'];
   password?: InputMaybe<Scalars['String']['input']>;
@@ -8920,6 +9516,18 @@ export type MutationlogoutUserArgs = {
 export type MutationmarkCapturedSmsDuplicateArgs = {
   id: Scalars['String']['input'];
   transaction: Scalars['String']['input'];
+};
+
+
+export type MutationmergeCategoriesArgs = {
+  from: Scalars['String']['input'];
+  into: Scalars['String']['input'];
+};
+
+
+export type MutationmergeDuplicatesArgs = {
+  keep: Scalars['String']['input'];
+  remove: Array<Scalars['String']['input']>;
 };
 
 
@@ -9056,6 +9664,15 @@ export type MutationupdateCategoryArgs = {
 };
 
 
+export type MutationupdateDuplicateDismissalArgs = {
+  autosave?: InputMaybe<Scalars['Boolean']['input']>;
+  data: mutationDuplicateDismissalUpdateInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
 export type MutationupdateMediaArgs = {
   autosave?: InputMaybe<Scalars['Boolean']['input']>;
   data: mutationMediaUpdateInput;
@@ -9131,6 +9748,33 @@ export type MutationupdatePayloadPreferenceArgs = {
 export type MutationupdatePersonArgs = {
   autosave?: InputMaybe<Scalars['Boolean']['input']>;
   data: mutationPersonUpdateInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationupdatePushCampaignArgs = {
+  autosave?: InputMaybe<Scalars['Boolean']['input']>;
+  data: mutationPushCampaignUpdateInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationupdatePushDeviceArgs = {
+  autosave?: InputMaybe<Scalars['Boolean']['input']>;
+  data: mutationPushDeviceUpdateInput;
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationupdatePushLogArgs = {
+  autosave?: InputMaybe<Scalars['Boolean']['input']>;
+  data: mutationPushLogUpdateInput;
   draft?: InputMaybe<Scalars['Boolean']['input']>;
   id: Scalars['String']['input'];
   trash?: InputMaybe<Scalars['Boolean']['input']>;
@@ -11658,12 +12302,16 @@ export enum PayloadLockedDocumentUpdate_DocumentRelationshipInputRelationTo {
   budgets = 'budgets',
   captured_sms = 'captured_sms',
   categories = 'categories',
+  duplicate_dismissals = 'duplicate_dismissals',
   media = 'media',
   oauth_accounts = 'oauth_accounts',
   oauth_codes = 'oauth_codes',
   pages = 'pages',
   payload_mcp_api_keys = 'payload_mcp_api_keys',
   people = 'people',
+  push_campaigns = 'push_campaigns',
+  push_devices = 'push_devices',
+  push_log = 'push_log',
   reminders = 'reminders',
   tags = 'tags',
   transaction_embeddings = 'transaction_embeddings',
@@ -11683,7 +12331,7 @@ export enum PayloadLockedDocumentUpdate_UserRelationshipInputRelationTo {
   users = 'users'
 }
 
-export type PayloadLockedDocument_Document = Account | AiPrompt | AiUsage | Budget | CapturedSms | Category | Media | OauthAccount | OauthCode | Page | PayloadMcpApiKey | Person | Reminder | Tag | Transaction | TransactionEmbedding | TransactionLink | User | UserSetting;
+export type PayloadLockedDocument_Document = Account | AiPrompt | AiUsage | Budget | CapturedSms | Category | DuplicateDismissal | Media | OauthAccount | OauthCode | Page | PayloadMcpApiKey | Person | PushCampaign | PushDevice | PushLog | Reminder | Tag | Transaction | TransactionEmbedding | TransactionLink | User | UserSetting;
 
 export type PayloadLockedDocument_DocumentRelationshipInput = {
   relationTo?: InputMaybe<PayloadLockedDocument_DocumentRelationshipInputRelationTo>;
@@ -11697,12 +12345,16 @@ export enum PayloadLockedDocument_DocumentRelationshipInputRelationTo {
   budgets = 'budgets',
   captured_sms = 'captured_sms',
   categories = 'categories',
+  duplicate_dismissals = 'duplicate_dismissals',
   media = 'media',
   oauth_accounts = 'oauth_accounts',
   oauth_codes = 'oauth_codes',
   pages = 'pages',
   payload_mcp_api_keys = 'payload_mcp_api_keys',
   people = 'people',
+  push_campaigns = 'push_campaigns',
+  push_devices = 'push_devices',
+  push_log = 'push_log',
   reminders = 'reminders',
   tags = 'tags',
   transaction_embeddings = 'transaction_embeddings',
@@ -11719,12 +12371,16 @@ export enum PayloadLockedDocument_Document_RelationTo {
   budgets = 'budgets',
   captured_sms = 'captured_sms',
   categories = 'categories',
+  duplicate_dismissals = 'duplicate_dismissals',
   media = 'media',
   oauth_accounts = 'oauth_accounts',
   oauth_codes = 'oauth_codes',
   pages = 'pages',
   payload_mcp_api_keys = 'payload_mcp_api_keys',
   people = 'people',
+  push_campaigns = 'push_campaigns',
+  push_devices = 'push_devices',
+  push_log = 'push_log',
   reminders = 'reminders',
   tags = 'tags',
   transaction_embeddings = 'transaction_embeddings',
@@ -11786,12 +12442,16 @@ export enum PayloadLockedDocument_document_Relation_RelationTo {
   budgets = 'budgets',
   captured_sms = 'captured_sms',
   categories = 'categories',
+  duplicate_dismissals = 'duplicate_dismissals',
   media = 'media',
   oauth_accounts = 'oauth_accounts',
   oauth_codes = 'oauth_codes',
   pages = 'pages',
   payload_mcp_api_keys = 'payload_mcp_api_keys',
   people = 'people',
+  push_campaigns = 'push_campaigns',
+  push_devices = 'push_devices',
+  push_log = 'push_log',
   reminders = 'reminders',
   tags = 'tags',
   transaction_embeddings = 'transaction_embeddings',
@@ -17822,6 +18482,7 @@ export type PeopleDocAccessFields = {
   lastTransactionAt?: Maybe<PeopleDocAccessFields_lastTransactionAt>;
   name?: Maybe<PeopleDocAccessFields_name>;
   openShares?: Maybe<PeopleDocAccessFields_openShares>;
+  openSince?: Maybe<PeopleDocAccessFields_openSince>;
   phone?: Maybe<PeopleDocAccessFields_phone>;
   totalSummary?: Maybe<PeopleDocAccessFields_totalSummary>;
   totalTransactions?: Maybe<PeopleDocAccessFields_totalTransactions>;
@@ -18082,6 +18743,34 @@ export type PeopleDocAccessFields_openShares_Update = {
   permission: Scalars['Boolean']['output'];
 };
 
+export type PeopleDocAccessFields_openSince = {
+  __typename?: 'PeopleDocAccessFields_openSince';
+  create?: Maybe<PeopleDocAccessFields_openSince_Create>;
+  delete?: Maybe<PeopleDocAccessFields_openSince_Delete>;
+  read?: Maybe<PeopleDocAccessFields_openSince_Read>;
+  update?: Maybe<PeopleDocAccessFields_openSince_Update>;
+};
+
+export type PeopleDocAccessFields_openSince_Create = {
+  __typename?: 'PeopleDocAccessFields_openSince_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PeopleDocAccessFields_openSince_Delete = {
+  __typename?: 'PeopleDocAccessFields_openSince_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PeopleDocAccessFields_openSince_Read = {
+  __typename?: 'PeopleDocAccessFields_openSince_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PeopleDocAccessFields_openSince_Update = {
+  __typename?: 'PeopleDocAccessFields_openSince_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
 export type PeopleDocAccessFields_phone = {
   __typename?: 'PeopleDocAccessFields_phone';
   create?: Maybe<PeopleDocAccessFields_phone_Create>;
@@ -18261,6 +18950,7 @@ export type PeopleFields = {
   lastTransactionAt?: Maybe<PeopleFields_lastTransactionAt>;
   name?: Maybe<PeopleFields_name>;
   openShares?: Maybe<PeopleFields_openShares>;
+  openSince?: Maybe<PeopleFields_openSince>;
   phone?: Maybe<PeopleFields_phone>;
   totalSummary?: Maybe<PeopleFields_totalSummary>;
   totalTransactions?: Maybe<PeopleFields_totalTransactions>;
@@ -18521,6 +19211,34 @@ export type PeopleFields_openShares_Update = {
   permission: Scalars['Boolean']['output'];
 };
 
+export type PeopleFields_openSince = {
+  __typename?: 'PeopleFields_openSince';
+  create?: Maybe<PeopleFields_openSince_Create>;
+  delete?: Maybe<PeopleFields_openSince_Delete>;
+  read?: Maybe<PeopleFields_openSince_Read>;
+  update?: Maybe<PeopleFields_openSince_Update>;
+};
+
+export type PeopleFields_openSince_Create = {
+  __typename?: 'PeopleFields_openSince_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PeopleFields_openSince_Delete = {
+  __typename?: 'PeopleFields_openSince_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PeopleFields_openSince_Read = {
+  __typename?: 'PeopleFields_openSince_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PeopleFields_openSince_Update = {
+  __typename?: 'PeopleFields_openSince_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
 export type PeopleFields_phone = {
   __typename?: 'PeopleFields_phone';
   create?: Maybe<PeopleFields_phone_Create>;
@@ -18725,6 +19443,7 @@ export type Person = {
   lastTransactionAt?: Maybe<Scalars['DateTime']['output']>;
   name: Scalars['String']['output'];
   openShares?: Maybe<Scalars['JSON']['output']>;
+  openSince?: Maybe<Scalars['DateTime']['output']>;
   phone?: Maybe<Scalars['String']['output']>;
   totalSummary?: Maybe<Scalars['JSON']['output']>;
   totalTransactions?: Maybe<Scalars['Float']['output']>;
@@ -18748,6 +19467,7 @@ export type PersonActivity = {
   lastTransactionAt?: Maybe<Scalars['String']['output']>;
   lowestTransaction: Scalars['Float']['output'];
   name: Scalars['String']['output'];
+  openSince?: Maybe<Scalars['String']['output']>;
   phone?: Maybe<Scalars['String']['output']>;
   totalAmount: Scalars['Float']['output'];
   totalTransactionCount: Scalars['Int']['output'];
@@ -18850,6 +19570,17 @@ export type Person_openShares_operator = {
   within?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type Person_openSince_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
 export type Person_phone_operator = {
   all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   contains?: InputMaybe<Scalars['String']['input']>;
@@ -18924,6 +19655,7 @@ export type Person_where = {
   lastTransactionAt?: InputMaybe<Person_lastTransactionAt_operator>;
   name?: InputMaybe<Person_name_operator>;
   openShares?: InputMaybe<Person_openShares_operator>;
+  openSince?: InputMaybe<Person_openSince_operator>;
   phone?: InputMaybe<Person_phone_operator>;
   totalSummary?: InputMaybe<Person_totalSummary_operator>;
   totalTransactions?: InputMaybe<Person_totalTransactions_operator>;
@@ -18945,6 +19677,7 @@ export type Person_where_and = {
   lastTransactionAt?: InputMaybe<Person_lastTransactionAt_operator>;
   name?: InputMaybe<Person_name_operator>;
   openShares?: InputMaybe<Person_openShares_operator>;
+  openSince?: InputMaybe<Person_openSince_operator>;
   phone?: InputMaybe<Person_phone_operator>;
   totalSummary?: InputMaybe<Person_totalSummary_operator>;
   totalTransactions?: InputMaybe<Person_totalTransactions_operator>;
@@ -18966,12 +19699,3280 @@ export type Person_where_or = {
   lastTransactionAt?: InputMaybe<Person_lastTransactionAt_operator>;
   name?: InputMaybe<Person_name_operator>;
   openShares?: InputMaybe<Person_openShares_operator>;
+  openSince?: InputMaybe<Person_openSince_operator>;
   phone?: InputMaybe<Person_phone_operator>;
   totalSummary?: InputMaybe<Person_totalSummary_operator>;
   totalTransactions?: InputMaybe<Person_totalTransactions_operator>;
   updatedAt?: InputMaybe<Person_updatedAt_operator>;
   upiIds?: InputMaybe<Person_upiIds_operator>;
   user?: InputMaybe<Person_user_operator>;
+};
+
+export type PushCampaign = {
+  __typename?: 'PushCampaign';
+  audience: PushCampaign_audience;
+  body: Scalars['String']['output'];
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  devices?: Maybe<Scalars['Float']['output']>;
+  failed?: Maybe<Scalars['Float']['output']>;
+  id: Scalars['String']['output'];
+  image?: Maybe<Media>;
+  lastError?: Maybe<Scalars['String']['output']>;
+  opened?: Maybe<Scalars['Float']['output']>;
+  role?: Maybe<PushCampaign_role>;
+  scheduledAt?: Maybe<Scalars['DateTime']['output']>;
+  sent?: Maybe<Scalars['Float']['output']>;
+  sentAt?: Maybe<Scalars['DateTime']['output']>;
+  status: PushCampaign_status;
+  targetedUsers?: Maybe<Scalars['Float']['output']>;
+  title: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+  url: Scalars['String']['output'];
+  users?: Maybe<Array<User>>;
+};
+
+export enum PushCampaignUpdate_audience_MutationInput {
+  all = 'all',
+  role = 'role',
+  users = 'users'
+}
+
+export enum PushCampaignUpdate_role_MutationInput {
+  admin = 'admin',
+  user = 'user'
+}
+
+export enum PushCampaignUpdate_status_MutationInput {
+  draft = 'draft',
+  failed = 'failed',
+  scheduled = 'scheduled',
+  sending = 'sending',
+  sent = 'sent'
+}
+
+export enum PushCampaign_audience {
+  all = 'all',
+  role = 'role',
+  users = 'users'
+}
+
+export enum PushCampaign_audience_Input {
+  all = 'all',
+  role = 'role',
+  users = 'users'
+}
+
+export enum PushCampaign_audience_MutationInput {
+  all = 'all',
+  role = 'role',
+  users = 'users'
+}
+
+export type PushCampaign_audience_operator = {
+  all?: InputMaybe<Array<InputMaybe<PushCampaign_audience_Input>>>;
+  equals?: InputMaybe<PushCampaign_audience_Input>;
+  in?: InputMaybe<Array<InputMaybe<PushCampaign_audience_Input>>>;
+  not_equals?: InputMaybe<PushCampaign_audience_Input>;
+  not_in?: InputMaybe<Array<InputMaybe<PushCampaign_audience_Input>>>;
+};
+
+export type PushCampaign_body_operator = {
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type PushCampaign_createdAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushCampaign_devices_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type PushCampaign_failed_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type PushCampaign_id_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushCampaign_image_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+};
+
+export type PushCampaign_lastError_operator = {
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type PushCampaign_opened_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export enum PushCampaign_role {
+  admin = 'admin',
+  user = 'user'
+}
+
+export enum PushCampaign_role_Input {
+  admin = 'admin',
+  user = 'user'
+}
+
+export enum PushCampaign_role_MutationInput {
+  admin = 'admin',
+  user = 'user'
+}
+
+export type PushCampaign_role_operator = {
+  all?: InputMaybe<Array<InputMaybe<PushCampaign_role_Input>>>;
+  equals?: InputMaybe<PushCampaign_role_Input>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<PushCampaign_role_Input>>>;
+  not_equals?: InputMaybe<PushCampaign_role_Input>;
+  not_in?: InputMaybe<Array<InputMaybe<PushCampaign_role_Input>>>;
+};
+
+export type PushCampaign_scheduledAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushCampaign_sentAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushCampaign_sent_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export enum PushCampaign_status {
+  draft = 'draft',
+  failed = 'failed',
+  scheduled = 'scheduled',
+  sending = 'sending',
+  sent = 'sent'
+}
+
+export enum PushCampaign_status_Input {
+  draft = 'draft',
+  failed = 'failed',
+  scheduled = 'scheduled',
+  sending = 'sending',
+  sent = 'sent'
+}
+
+export enum PushCampaign_status_MutationInput {
+  draft = 'draft',
+  failed = 'failed',
+  scheduled = 'scheduled',
+  sending = 'sending',
+  sent = 'sent'
+}
+
+export type PushCampaign_status_operator = {
+  all?: InputMaybe<Array<InputMaybe<PushCampaign_status_Input>>>;
+  equals?: InputMaybe<PushCampaign_status_Input>;
+  in?: InputMaybe<Array<InputMaybe<PushCampaign_status_Input>>>;
+  not_equals?: InputMaybe<PushCampaign_status_Input>;
+  not_in?: InputMaybe<Array<InputMaybe<PushCampaign_status_Input>>>;
+};
+
+export type PushCampaign_targetedUsers_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type PushCampaign_title_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushCampaign_updatedAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushCampaign_url_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushCampaign_users_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+};
+
+export type PushCampaign_where = {
+  AND?: InputMaybe<Array<InputMaybe<PushCampaign_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushCampaign_where_or>>>;
+  audience?: InputMaybe<PushCampaign_audience_operator>;
+  body?: InputMaybe<PushCampaign_body_operator>;
+  createdAt?: InputMaybe<PushCampaign_createdAt_operator>;
+  devices?: InputMaybe<PushCampaign_devices_operator>;
+  failed?: InputMaybe<PushCampaign_failed_operator>;
+  id?: InputMaybe<PushCampaign_id_operator>;
+  image?: InputMaybe<PushCampaign_image_operator>;
+  lastError?: InputMaybe<PushCampaign_lastError_operator>;
+  opened?: InputMaybe<PushCampaign_opened_operator>;
+  role?: InputMaybe<PushCampaign_role_operator>;
+  scheduledAt?: InputMaybe<PushCampaign_scheduledAt_operator>;
+  sent?: InputMaybe<PushCampaign_sent_operator>;
+  sentAt?: InputMaybe<PushCampaign_sentAt_operator>;
+  status?: InputMaybe<PushCampaign_status_operator>;
+  targetedUsers?: InputMaybe<PushCampaign_targetedUsers_operator>;
+  title?: InputMaybe<PushCampaign_title_operator>;
+  updatedAt?: InputMaybe<PushCampaign_updatedAt_operator>;
+  url?: InputMaybe<PushCampaign_url_operator>;
+  users?: InputMaybe<PushCampaign_users_operator>;
+};
+
+export type PushCampaign_where_and = {
+  AND?: InputMaybe<Array<InputMaybe<PushCampaign_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushCampaign_where_or>>>;
+  audience?: InputMaybe<PushCampaign_audience_operator>;
+  body?: InputMaybe<PushCampaign_body_operator>;
+  createdAt?: InputMaybe<PushCampaign_createdAt_operator>;
+  devices?: InputMaybe<PushCampaign_devices_operator>;
+  failed?: InputMaybe<PushCampaign_failed_operator>;
+  id?: InputMaybe<PushCampaign_id_operator>;
+  image?: InputMaybe<PushCampaign_image_operator>;
+  lastError?: InputMaybe<PushCampaign_lastError_operator>;
+  opened?: InputMaybe<PushCampaign_opened_operator>;
+  role?: InputMaybe<PushCampaign_role_operator>;
+  scheduledAt?: InputMaybe<PushCampaign_scheduledAt_operator>;
+  sent?: InputMaybe<PushCampaign_sent_operator>;
+  sentAt?: InputMaybe<PushCampaign_sentAt_operator>;
+  status?: InputMaybe<PushCampaign_status_operator>;
+  targetedUsers?: InputMaybe<PushCampaign_targetedUsers_operator>;
+  title?: InputMaybe<PushCampaign_title_operator>;
+  updatedAt?: InputMaybe<PushCampaign_updatedAt_operator>;
+  url?: InputMaybe<PushCampaign_url_operator>;
+  users?: InputMaybe<PushCampaign_users_operator>;
+};
+
+export type PushCampaign_where_or = {
+  AND?: InputMaybe<Array<InputMaybe<PushCampaign_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushCampaign_where_or>>>;
+  audience?: InputMaybe<PushCampaign_audience_operator>;
+  body?: InputMaybe<PushCampaign_body_operator>;
+  createdAt?: InputMaybe<PushCampaign_createdAt_operator>;
+  devices?: InputMaybe<PushCampaign_devices_operator>;
+  failed?: InputMaybe<PushCampaign_failed_operator>;
+  id?: InputMaybe<PushCampaign_id_operator>;
+  image?: InputMaybe<PushCampaign_image_operator>;
+  lastError?: InputMaybe<PushCampaign_lastError_operator>;
+  opened?: InputMaybe<PushCampaign_opened_operator>;
+  role?: InputMaybe<PushCampaign_role_operator>;
+  scheduledAt?: InputMaybe<PushCampaign_scheduledAt_operator>;
+  sent?: InputMaybe<PushCampaign_sent_operator>;
+  sentAt?: InputMaybe<PushCampaign_sentAt_operator>;
+  status?: InputMaybe<PushCampaign_status_operator>;
+  targetedUsers?: InputMaybe<PushCampaign_targetedUsers_operator>;
+  title?: InputMaybe<PushCampaign_title_operator>;
+  updatedAt?: InputMaybe<PushCampaign_updatedAt_operator>;
+  url?: InputMaybe<PushCampaign_url_operator>;
+  users?: InputMaybe<PushCampaign_users_operator>;
+};
+
+export type PushCampaigns = {
+  __typename?: 'PushCampaigns';
+  docs: Array<PushCampaign>;
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPrevPage: Scalars['Boolean']['output'];
+  limit: Scalars['Int']['output'];
+  nextPage?: Maybe<Scalars['Int']['output']>;
+  offset?: Maybe<Scalars['Int']['output']>;
+  page: Scalars['Int']['output'];
+  pagingCounter: Scalars['Int']['output'];
+  prevPage?: Maybe<Scalars['Int']['output']>;
+  totalDocs: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
+export type PushCampaignsCreateAccess = {
+  __typename?: 'PushCampaignsCreateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsCreateDocAccess = {
+  __typename?: 'PushCampaignsCreateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsDeleteAccess = {
+  __typename?: 'PushCampaignsDeleteAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsDeleteDocAccess = {
+  __typename?: 'PushCampaignsDeleteDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsDocAccessFields = {
+  __typename?: 'PushCampaignsDocAccessFields';
+  audience?: Maybe<PushCampaignsDocAccessFields_audience>;
+  body?: Maybe<PushCampaignsDocAccessFields_body>;
+  createdAt?: Maybe<PushCampaignsDocAccessFields_createdAt>;
+  devices?: Maybe<PushCampaignsDocAccessFields_devices>;
+  failed?: Maybe<PushCampaignsDocAccessFields_failed>;
+  image?: Maybe<PushCampaignsDocAccessFields_image>;
+  lastError?: Maybe<PushCampaignsDocAccessFields_lastError>;
+  opened?: Maybe<PushCampaignsDocAccessFields_opened>;
+  role?: Maybe<PushCampaignsDocAccessFields_role>;
+  scheduledAt?: Maybe<PushCampaignsDocAccessFields_scheduledAt>;
+  sent?: Maybe<PushCampaignsDocAccessFields_sent>;
+  sentAt?: Maybe<PushCampaignsDocAccessFields_sentAt>;
+  status?: Maybe<PushCampaignsDocAccessFields_status>;
+  targetedUsers?: Maybe<PushCampaignsDocAccessFields_targetedUsers>;
+  title?: Maybe<PushCampaignsDocAccessFields_title>;
+  updatedAt?: Maybe<PushCampaignsDocAccessFields_updatedAt>;
+  url?: Maybe<PushCampaignsDocAccessFields_url>;
+  users?: Maybe<PushCampaignsDocAccessFields_users>;
+};
+
+export type PushCampaignsDocAccessFields_audience = {
+  __typename?: 'PushCampaignsDocAccessFields_audience';
+  create?: Maybe<PushCampaignsDocAccessFields_audience_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_audience_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_audience_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_audience_Update>;
+};
+
+export type PushCampaignsDocAccessFields_audience_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_audience_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_audience_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_audience_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_audience_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_audience_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_audience_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_audience_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_body = {
+  __typename?: 'PushCampaignsDocAccessFields_body';
+  create?: Maybe<PushCampaignsDocAccessFields_body_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_body_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_body_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_body_Update>;
+};
+
+export type PushCampaignsDocAccessFields_body_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_body_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_body_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_body_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_body_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_body_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_body_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_body_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_createdAt = {
+  __typename?: 'PushCampaignsDocAccessFields_createdAt';
+  create?: Maybe<PushCampaignsDocAccessFields_createdAt_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_createdAt_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_createdAt_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_createdAt_Update>;
+};
+
+export type PushCampaignsDocAccessFields_createdAt_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_createdAt_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_createdAt_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_createdAt_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_devices = {
+  __typename?: 'PushCampaignsDocAccessFields_devices';
+  create?: Maybe<PushCampaignsDocAccessFields_devices_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_devices_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_devices_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_devices_Update>;
+};
+
+export type PushCampaignsDocAccessFields_devices_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_devices_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_devices_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_devices_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_devices_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_devices_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_devices_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_devices_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_failed = {
+  __typename?: 'PushCampaignsDocAccessFields_failed';
+  create?: Maybe<PushCampaignsDocAccessFields_failed_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_failed_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_failed_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_failed_Update>;
+};
+
+export type PushCampaignsDocAccessFields_failed_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_failed_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_failed_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_failed_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_failed_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_failed_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_failed_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_failed_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_image = {
+  __typename?: 'PushCampaignsDocAccessFields_image';
+  create?: Maybe<PushCampaignsDocAccessFields_image_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_image_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_image_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_image_Update>;
+};
+
+export type PushCampaignsDocAccessFields_image_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_image_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_image_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_image_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_image_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_image_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_image_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_image_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_lastError = {
+  __typename?: 'PushCampaignsDocAccessFields_lastError';
+  create?: Maybe<PushCampaignsDocAccessFields_lastError_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_lastError_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_lastError_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_lastError_Update>;
+};
+
+export type PushCampaignsDocAccessFields_lastError_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_lastError_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_lastError_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_lastError_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_lastError_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_lastError_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_lastError_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_lastError_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_opened = {
+  __typename?: 'PushCampaignsDocAccessFields_opened';
+  create?: Maybe<PushCampaignsDocAccessFields_opened_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_opened_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_opened_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_opened_Update>;
+};
+
+export type PushCampaignsDocAccessFields_opened_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_opened_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_opened_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_opened_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_opened_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_opened_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_opened_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_opened_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_role = {
+  __typename?: 'PushCampaignsDocAccessFields_role';
+  create?: Maybe<PushCampaignsDocAccessFields_role_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_role_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_role_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_role_Update>;
+};
+
+export type PushCampaignsDocAccessFields_role_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_role_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_role_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_role_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_role_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_role_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_role_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_role_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_scheduledAt = {
+  __typename?: 'PushCampaignsDocAccessFields_scheduledAt';
+  create?: Maybe<PushCampaignsDocAccessFields_scheduledAt_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_scheduledAt_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_scheduledAt_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_scheduledAt_Update>;
+};
+
+export type PushCampaignsDocAccessFields_scheduledAt_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_scheduledAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_scheduledAt_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_scheduledAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_scheduledAt_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_scheduledAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_scheduledAt_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_scheduledAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sent = {
+  __typename?: 'PushCampaignsDocAccessFields_sent';
+  create?: Maybe<PushCampaignsDocAccessFields_sent_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_sent_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_sent_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_sent_Update>;
+};
+
+export type PushCampaignsDocAccessFields_sentAt = {
+  __typename?: 'PushCampaignsDocAccessFields_sentAt';
+  create?: Maybe<PushCampaignsDocAccessFields_sentAt_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_sentAt_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_sentAt_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_sentAt_Update>;
+};
+
+export type PushCampaignsDocAccessFields_sentAt_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_sentAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sentAt_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_sentAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sentAt_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_sentAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sentAt_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_sentAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sent_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_sent_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sent_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_sent_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sent_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_sent_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_sent_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_sent_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_status = {
+  __typename?: 'PushCampaignsDocAccessFields_status';
+  create?: Maybe<PushCampaignsDocAccessFields_status_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_status_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_status_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_status_Update>;
+};
+
+export type PushCampaignsDocAccessFields_status_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_status_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_status_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_status_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_status_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_status_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_status_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_status_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_targetedUsers = {
+  __typename?: 'PushCampaignsDocAccessFields_targetedUsers';
+  create?: Maybe<PushCampaignsDocAccessFields_targetedUsers_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_targetedUsers_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_targetedUsers_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_targetedUsers_Update>;
+};
+
+export type PushCampaignsDocAccessFields_targetedUsers_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_targetedUsers_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_targetedUsers_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_targetedUsers_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_targetedUsers_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_targetedUsers_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_targetedUsers_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_targetedUsers_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_title = {
+  __typename?: 'PushCampaignsDocAccessFields_title';
+  create?: Maybe<PushCampaignsDocAccessFields_title_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_title_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_title_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_title_Update>;
+};
+
+export type PushCampaignsDocAccessFields_title_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_title_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_title_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_title_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_title_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_title_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_title_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_title_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_updatedAt = {
+  __typename?: 'PushCampaignsDocAccessFields_updatedAt';
+  create?: Maybe<PushCampaignsDocAccessFields_updatedAt_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_updatedAt_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_updatedAt_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_updatedAt_Update>;
+};
+
+export type PushCampaignsDocAccessFields_updatedAt_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_updatedAt_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_updatedAt_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_updatedAt_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_url = {
+  __typename?: 'PushCampaignsDocAccessFields_url';
+  create?: Maybe<PushCampaignsDocAccessFields_url_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_url_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_url_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_url_Update>;
+};
+
+export type PushCampaignsDocAccessFields_url_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_url_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_url_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_url_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_url_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_url_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_url_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_url_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_users = {
+  __typename?: 'PushCampaignsDocAccessFields_users';
+  create?: Maybe<PushCampaignsDocAccessFields_users_Create>;
+  delete?: Maybe<PushCampaignsDocAccessFields_users_Delete>;
+  read?: Maybe<PushCampaignsDocAccessFields_users_Read>;
+  update?: Maybe<PushCampaignsDocAccessFields_users_Update>;
+};
+
+export type PushCampaignsDocAccessFields_users_Create = {
+  __typename?: 'PushCampaignsDocAccessFields_users_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_users_Delete = {
+  __typename?: 'PushCampaignsDocAccessFields_users_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_users_Read = {
+  __typename?: 'PushCampaignsDocAccessFields_users_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsDocAccessFields_users_Update = {
+  __typename?: 'PushCampaignsDocAccessFields_users_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields = {
+  __typename?: 'PushCampaignsFields';
+  audience?: Maybe<PushCampaignsFields_audience>;
+  body?: Maybe<PushCampaignsFields_body>;
+  createdAt?: Maybe<PushCampaignsFields_createdAt>;
+  devices?: Maybe<PushCampaignsFields_devices>;
+  failed?: Maybe<PushCampaignsFields_failed>;
+  image?: Maybe<PushCampaignsFields_image>;
+  lastError?: Maybe<PushCampaignsFields_lastError>;
+  opened?: Maybe<PushCampaignsFields_opened>;
+  role?: Maybe<PushCampaignsFields_role>;
+  scheduledAt?: Maybe<PushCampaignsFields_scheduledAt>;
+  sent?: Maybe<PushCampaignsFields_sent>;
+  sentAt?: Maybe<PushCampaignsFields_sentAt>;
+  status?: Maybe<PushCampaignsFields_status>;
+  targetedUsers?: Maybe<PushCampaignsFields_targetedUsers>;
+  title?: Maybe<PushCampaignsFields_title>;
+  updatedAt?: Maybe<PushCampaignsFields_updatedAt>;
+  url?: Maybe<PushCampaignsFields_url>;
+  users?: Maybe<PushCampaignsFields_users>;
+};
+
+export type PushCampaignsFields_audience = {
+  __typename?: 'PushCampaignsFields_audience';
+  create?: Maybe<PushCampaignsFields_audience_Create>;
+  delete?: Maybe<PushCampaignsFields_audience_Delete>;
+  read?: Maybe<PushCampaignsFields_audience_Read>;
+  update?: Maybe<PushCampaignsFields_audience_Update>;
+};
+
+export type PushCampaignsFields_audience_Create = {
+  __typename?: 'PushCampaignsFields_audience_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_audience_Delete = {
+  __typename?: 'PushCampaignsFields_audience_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_audience_Read = {
+  __typename?: 'PushCampaignsFields_audience_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_audience_Update = {
+  __typename?: 'PushCampaignsFields_audience_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_body = {
+  __typename?: 'PushCampaignsFields_body';
+  create?: Maybe<PushCampaignsFields_body_Create>;
+  delete?: Maybe<PushCampaignsFields_body_Delete>;
+  read?: Maybe<PushCampaignsFields_body_Read>;
+  update?: Maybe<PushCampaignsFields_body_Update>;
+};
+
+export type PushCampaignsFields_body_Create = {
+  __typename?: 'PushCampaignsFields_body_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_body_Delete = {
+  __typename?: 'PushCampaignsFields_body_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_body_Read = {
+  __typename?: 'PushCampaignsFields_body_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_body_Update = {
+  __typename?: 'PushCampaignsFields_body_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_createdAt = {
+  __typename?: 'PushCampaignsFields_createdAt';
+  create?: Maybe<PushCampaignsFields_createdAt_Create>;
+  delete?: Maybe<PushCampaignsFields_createdAt_Delete>;
+  read?: Maybe<PushCampaignsFields_createdAt_Read>;
+  update?: Maybe<PushCampaignsFields_createdAt_Update>;
+};
+
+export type PushCampaignsFields_createdAt_Create = {
+  __typename?: 'PushCampaignsFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_createdAt_Delete = {
+  __typename?: 'PushCampaignsFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_createdAt_Read = {
+  __typename?: 'PushCampaignsFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_createdAt_Update = {
+  __typename?: 'PushCampaignsFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_devices = {
+  __typename?: 'PushCampaignsFields_devices';
+  create?: Maybe<PushCampaignsFields_devices_Create>;
+  delete?: Maybe<PushCampaignsFields_devices_Delete>;
+  read?: Maybe<PushCampaignsFields_devices_Read>;
+  update?: Maybe<PushCampaignsFields_devices_Update>;
+};
+
+export type PushCampaignsFields_devices_Create = {
+  __typename?: 'PushCampaignsFields_devices_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_devices_Delete = {
+  __typename?: 'PushCampaignsFields_devices_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_devices_Read = {
+  __typename?: 'PushCampaignsFields_devices_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_devices_Update = {
+  __typename?: 'PushCampaignsFields_devices_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_failed = {
+  __typename?: 'PushCampaignsFields_failed';
+  create?: Maybe<PushCampaignsFields_failed_Create>;
+  delete?: Maybe<PushCampaignsFields_failed_Delete>;
+  read?: Maybe<PushCampaignsFields_failed_Read>;
+  update?: Maybe<PushCampaignsFields_failed_Update>;
+};
+
+export type PushCampaignsFields_failed_Create = {
+  __typename?: 'PushCampaignsFields_failed_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_failed_Delete = {
+  __typename?: 'PushCampaignsFields_failed_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_failed_Read = {
+  __typename?: 'PushCampaignsFields_failed_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_failed_Update = {
+  __typename?: 'PushCampaignsFields_failed_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_image = {
+  __typename?: 'PushCampaignsFields_image';
+  create?: Maybe<PushCampaignsFields_image_Create>;
+  delete?: Maybe<PushCampaignsFields_image_Delete>;
+  read?: Maybe<PushCampaignsFields_image_Read>;
+  update?: Maybe<PushCampaignsFields_image_Update>;
+};
+
+export type PushCampaignsFields_image_Create = {
+  __typename?: 'PushCampaignsFields_image_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_image_Delete = {
+  __typename?: 'PushCampaignsFields_image_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_image_Read = {
+  __typename?: 'PushCampaignsFields_image_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_image_Update = {
+  __typename?: 'PushCampaignsFields_image_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_lastError = {
+  __typename?: 'PushCampaignsFields_lastError';
+  create?: Maybe<PushCampaignsFields_lastError_Create>;
+  delete?: Maybe<PushCampaignsFields_lastError_Delete>;
+  read?: Maybe<PushCampaignsFields_lastError_Read>;
+  update?: Maybe<PushCampaignsFields_lastError_Update>;
+};
+
+export type PushCampaignsFields_lastError_Create = {
+  __typename?: 'PushCampaignsFields_lastError_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_lastError_Delete = {
+  __typename?: 'PushCampaignsFields_lastError_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_lastError_Read = {
+  __typename?: 'PushCampaignsFields_lastError_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_lastError_Update = {
+  __typename?: 'PushCampaignsFields_lastError_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_opened = {
+  __typename?: 'PushCampaignsFields_opened';
+  create?: Maybe<PushCampaignsFields_opened_Create>;
+  delete?: Maybe<PushCampaignsFields_opened_Delete>;
+  read?: Maybe<PushCampaignsFields_opened_Read>;
+  update?: Maybe<PushCampaignsFields_opened_Update>;
+};
+
+export type PushCampaignsFields_opened_Create = {
+  __typename?: 'PushCampaignsFields_opened_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_opened_Delete = {
+  __typename?: 'PushCampaignsFields_opened_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_opened_Read = {
+  __typename?: 'PushCampaignsFields_opened_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_opened_Update = {
+  __typename?: 'PushCampaignsFields_opened_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_role = {
+  __typename?: 'PushCampaignsFields_role';
+  create?: Maybe<PushCampaignsFields_role_Create>;
+  delete?: Maybe<PushCampaignsFields_role_Delete>;
+  read?: Maybe<PushCampaignsFields_role_Read>;
+  update?: Maybe<PushCampaignsFields_role_Update>;
+};
+
+export type PushCampaignsFields_role_Create = {
+  __typename?: 'PushCampaignsFields_role_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_role_Delete = {
+  __typename?: 'PushCampaignsFields_role_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_role_Read = {
+  __typename?: 'PushCampaignsFields_role_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_role_Update = {
+  __typename?: 'PushCampaignsFields_role_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_scheduledAt = {
+  __typename?: 'PushCampaignsFields_scheduledAt';
+  create?: Maybe<PushCampaignsFields_scheduledAt_Create>;
+  delete?: Maybe<PushCampaignsFields_scheduledAt_Delete>;
+  read?: Maybe<PushCampaignsFields_scheduledAt_Read>;
+  update?: Maybe<PushCampaignsFields_scheduledAt_Update>;
+};
+
+export type PushCampaignsFields_scheduledAt_Create = {
+  __typename?: 'PushCampaignsFields_scheduledAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_scheduledAt_Delete = {
+  __typename?: 'PushCampaignsFields_scheduledAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_scheduledAt_Read = {
+  __typename?: 'PushCampaignsFields_scheduledAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_scheduledAt_Update = {
+  __typename?: 'PushCampaignsFields_scheduledAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sent = {
+  __typename?: 'PushCampaignsFields_sent';
+  create?: Maybe<PushCampaignsFields_sent_Create>;
+  delete?: Maybe<PushCampaignsFields_sent_Delete>;
+  read?: Maybe<PushCampaignsFields_sent_Read>;
+  update?: Maybe<PushCampaignsFields_sent_Update>;
+};
+
+export type PushCampaignsFields_sentAt = {
+  __typename?: 'PushCampaignsFields_sentAt';
+  create?: Maybe<PushCampaignsFields_sentAt_Create>;
+  delete?: Maybe<PushCampaignsFields_sentAt_Delete>;
+  read?: Maybe<PushCampaignsFields_sentAt_Read>;
+  update?: Maybe<PushCampaignsFields_sentAt_Update>;
+};
+
+export type PushCampaignsFields_sentAt_Create = {
+  __typename?: 'PushCampaignsFields_sentAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sentAt_Delete = {
+  __typename?: 'PushCampaignsFields_sentAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sentAt_Read = {
+  __typename?: 'PushCampaignsFields_sentAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sentAt_Update = {
+  __typename?: 'PushCampaignsFields_sentAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sent_Create = {
+  __typename?: 'PushCampaignsFields_sent_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sent_Delete = {
+  __typename?: 'PushCampaignsFields_sent_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sent_Read = {
+  __typename?: 'PushCampaignsFields_sent_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_sent_Update = {
+  __typename?: 'PushCampaignsFields_sent_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_status = {
+  __typename?: 'PushCampaignsFields_status';
+  create?: Maybe<PushCampaignsFields_status_Create>;
+  delete?: Maybe<PushCampaignsFields_status_Delete>;
+  read?: Maybe<PushCampaignsFields_status_Read>;
+  update?: Maybe<PushCampaignsFields_status_Update>;
+};
+
+export type PushCampaignsFields_status_Create = {
+  __typename?: 'PushCampaignsFields_status_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_status_Delete = {
+  __typename?: 'PushCampaignsFields_status_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_status_Read = {
+  __typename?: 'PushCampaignsFields_status_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_status_Update = {
+  __typename?: 'PushCampaignsFields_status_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_targetedUsers = {
+  __typename?: 'PushCampaignsFields_targetedUsers';
+  create?: Maybe<PushCampaignsFields_targetedUsers_Create>;
+  delete?: Maybe<PushCampaignsFields_targetedUsers_Delete>;
+  read?: Maybe<PushCampaignsFields_targetedUsers_Read>;
+  update?: Maybe<PushCampaignsFields_targetedUsers_Update>;
+};
+
+export type PushCampaignsFields_targetedUsers_Create = {
+  __typename?: 'PushCampaignsFields_targetedUsers_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_targetedUsers_Delete = {
+  __typename?: 'PushCampaignsFields_targetedUsers_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_targetedUsers_Read = {
+  __typename?: 'PushCampaignsFields_targetedUsers_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_targetedUsers_Update = {
+  __typename?: 'PushCampaignsFields_targetedUsers_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_title = {
+  __typename?: 'PushCampaignsFields_title';
+  create?: Maybe<PushCampaignsFields_title_Create>;
+  delete?: Maybe<PushCampaignsFields_title_Delete>;
+  read?: Maybe<PushCampaignsFields_title_Read>;
+  update?: Maybe<PushCampaignsFields_title_Update>;
+};
+
+export type PushCampaignsFields_title_Create = {
+  __typename?: 'PushCampaignsFields_title_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_title_Delete = {
+  __typename?: 'PushCampaignsFields_title_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_title_Read = {
+  __typename?: 'PushCampaignsFields_title_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_title_Update = {
+  __typename?: 'PushCampaignsFields_title_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_updatedAt = {
+  __typename?: 'PushCampaignsFields_updatedAt';
+  create?: Maybe<PushCampaignsFields_updatedAt_Create>;
+  delete?: Maybe<PushCampaignsFields_updatedAt_Delete>;
+  read?: Maybe<PushCampaignsFields_updatedAt_Read>;
+  update?: Maybe<PushCampaignsFields_updatedAt_Update>;
+};
+
+export type PushCampaignsFields_updatedAt_Create = {
+  __typename?: 'PushCampaignsFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_updatedAt_Delete = {
+  __typename?: 'PushCampaignsFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_updatedAt_Read = {
+  __typename?: 'PushCampaignsFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_updatedAt_Update = {
+  __typename?: 'PushCampaignsFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_url = {
+  __typename?: 'PushCampaignsFields_url';
+  create?: Maybe<PushCampaignsFields_url_Create>;
+  delete?: Maybe<PushCampaignsFields_url_Delete>;
+  read?: Maybe<PushCampaignsFields_url_Read>;
+  update?: Maybe<PushCampaignsFields_url_Update>;
+};
+
+export type PushCampaignsFields_url_Create = {
+  __typename?: 'PushCampaignsFields_url_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_url_Delete = {
+  __typename?: 'PushCampaignsFields_url_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_url_Read = {
+  __typename?: 'PushCampaignsFields_url_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_url_Update = {
+  __typename?: 'PushCampaignsFields_url_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_users = {
+  __typename?: 'PushCampaignsFields_users';
+  create?: Maybe<PushCampaignsFields_users_Create>;
+  delete?: Maybe<PushCampaignsFields_users_Delete>;
+  read?: Maybe<PushCampaignsFields_users_Read>;
+  update?: Maybe<PushCampaignsFields_users_Update>;
+};
+
+export type PushCampaignsFields_users_Create = {
+  __typename?: 'PushCampaignsFields_users_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_users_Delete = {
+  __typename?: 'PushCampaignsFields_users_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_users_Read = {
+  __typename?: 'PushCampaignsFields_users_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsFields_users_Update = {
+  __typename?: 'PushCampaignsFields_users_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushCampaignsReadAccess = {
+  __typename?: 'PushCampaignsReadAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsReadDocAccess = {
+  __typename?: 'PushCampaignsReadDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsUpdateAccess = {
+  __typename?: 'PushCampaignsUpdateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushCampaignsUpdateDocAccess = {
+  __typename?: 'PushCampaignsUpdateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevice = {
+  __typename?: 'PushDevice';
+  appVersion?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['String']['output'];
+  lastSeenAt?: Maybe<Scalars['DateTime']['output']>;
+  platform?: Maybe<Scalars['String']['output']>;
+  token: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+  user: User;
+};
+
+export type PushDevice_appVersion_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushDevice_createdAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushDevice_id_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushDevice_lastSeenAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushDevice_platform_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushDevice_token_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushDevice_updatedAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushDevice_user_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+};
+
+export type PushDevice_where = {
+  AND?: InputMaybe<Array<InputMaybe<PushDevice_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushDevice_where_or>>>;
+  appVersion?: InputMaybe<PushDevice_appVersion_operator>;
+  createdAt?: InputMaybe<PushDevice_createdAt_operator>;
+  id?: InputMaybe<PushDevice_id_operator>;
+  lastSeenAt?: InputMaybe<PushDevice_lastSeenAt_operator>;
+  platform?: InputMaybe<PushDevice_platform_operator>;
+  token?: InputMaybe<PushDevice_token_operator>;
+  updatedAt?: InputMaybe<PushDevice_updatedAt_operator>;
+  user?: InputMaybe<PushDevice_user_operator>;
+};
+
+export type PushDevice_where_and = {
+  AND?: InputMaybe<Array<InputMaybe<PushDevice_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushDevice_where_or>>>;
+  appVersion?: InputMaybe<PushDevice_appVersion_operator>;
+  createdAt?: InputMaybe<PushDevice_createdAt_operator>;
+  id?: InputMaybe<PushDevice_id_operator>;
+  lastSeenAt?: InputMaybe<PushDevice_lastSeenAt_operator>;
+  platform?: InputMaybe<PushDevice_platform_operator>;
+  token?: InputMaybe<PushDevice_token_operator>;
+  updatedAt?: InputMaybe<PushDevice_updatedAt_operator>;
+  user?: InputMaybe<PushDevice_user_operator>;
+};
+
+export type PushDevice_where_or = {
+  AND?: InputMaybe<Array<InputMaybe<PushDevice_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushDevice_where_or>>>;
+  appVersion?: InputMaybe<PushDevice_appVersion_operator>;
+  createdAt?: InputMaybe<PushDevice_createdAt_operator>;
+  id?: InputMaybe<PushDevice_id_operator>;
+  lastSeenAt?: InputMaybe<PushDevice_lastSeenAt_operator>;
+  platform?: InputMaybe<PushDevice_platform_operator>;
+  token?: InputMaybe<PushDevice_token_operator>;
+  updatedAt?: InputMaybe<PushDevice_updatedAt_operator>;
+  user?: InputMaybe<PushDevice_user_operator>;
+};
+
+export type PushDevices = {
+  __typename?: 'PushDevices';
+  docs: Array<PushDevice>;
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPrevPage: Scalars['Boolean']['output'];
+  limit: Scalars['Int']['output'];
+  nextPage?: Maybe<Scalars['Int']['output']>;
+  offset?: Maybe<Scalars['Int']['output']>;
+  page: Scalars['Int']['output'];
+  pagingCounter: Scalars['Int']['output'];
+  prevPage?: Maybe<Scalars['Int']['output']>;
+  totalDocs: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
+export type PushDevicesCreateAccess = {
+  __typename?: 'PushDevicesCreateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesCreateDocAccess = {
+  __typename?: 'PushDevicesCreateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesDeleteAccess = {
+  __typename?: 'PushDevicesDeleteAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesDeleteDocAccess = {
+  __typename?: 'PushDevicesDeleteDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesDocAccessFields = {
+  __typename?: 'PushDevicesDocAccessFields';
+  appVersion?: Maybe<PushDevicesDocAccessFields_appVersion>;
+  createdAt?: Maybe<PushDevicesDocAccessFields_createdAt>;
+  lastSeenAt?: Maybe<PushDevicesDocAccessFields_lastSeenAt>;
+  platform?: Maybe<PushDevicesDocAccessFields_platform>;
+  token?: Maybe<PushDevicesDocAccessFields_token>;
+  updatedAt?: Maybe<PushDevicesDocAccessFields_updatedAt>;
+  user?: Maybe<PushDevicesDocAccessFields_user>;
+};
+
+export type PushDevicesDocAccessFields_appVersion = {
+  __typename?: 'PushDevicesDocAccessFields_appVersion';
+  create?: Maybe<PushDevicesDocAccessFields_appVersion_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_appVersion_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_appVersion_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_appVersion_Update>;
+};
+
+export type PushDevicesDocAccessFields_appVersion_Create = {
+  __typename?: 'PushDevicesDocAccessFields_appVersion_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_appVersion_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_appVersion_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_appVersion_Read = {
+  __typename?: 'PushDevicesDocAccessFields_appVersion_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_appVersion_Update = {
+  __typename?: 'PushDevicesDocAccessFields_appVersion_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_createdAt = {
+  __typename?: 'PushDevicesDocAccessFields_createdAt';
+  create?: Maybe<PushDevicesDocAccessFields_createdAt_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_createdAt_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_createdAt_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_createdAt_Update>;
+};
+
+export type PushDevicesDocAccessFields_createdAt_Create = {
+  __typename?: 'PushDevicesDocAccessFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_createdAt_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_createdAt_Read = {
+  __typename?: 'PushDevicesDocAccessFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_createdAt_Update = {
+  __typename?: 'PushDevicesDocAccessFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_lastSeenAt = {
+  __typename?: 'PushDevicesDocAccessFields_lastSeenAt';
+  create?: Maybe<PushDevicesDocAccessFields_lastSeenAt_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_lastSeenAt_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_lastSeenAt_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_lastSeenAt_Update>;
+};
+
+export type PushDevicesDocAccessFields_lastSeenAt_Create = {
+  __typename?: 'PushDevicesDocAccessFields_lastSeenAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_lastSeenAt_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_lastSeenAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_lastSeenAt_Read = {
+  __typename?: 'PushDevicesDocAccessFields_lastSeenAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_lastSeenAt_Update = {
+  __typename?: 'PushDevicesDocAccessFields_lastSeenAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_platform = {
+  __typename?: 'PushDevicesDocAccessFields_platform';
+  create?: Maybe<PushDevicesDocAccessFields_platform_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_platform_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_platform_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_platform_Update>;
+};
+
+export type PushDevicesDocAccessFields_platform_Create = {
+  __typename?: 'PushDevicesDocAccessFields_platform_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_platform_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_platform_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_platform_Read = {
+  __typename?: 'PushDevicesDocAccessFields_platform_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_platform_Update = {
+  __typename?: 'PushDevicesDocAccessFields_platform_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_token = {
+  __typename?: 'PushDevicesDocAccessFields_token';
+  create?: Maybe<PushDevicesDocAccessFields_token_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_token_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_token_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_token_Update>;
+};
+
+export type PushDevicesDocAccessFields_token_Create = {
+  __typename?: 'PushDevicesDocAccessFields_token_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_token_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_token_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_token_Read = {
+  __typename?: 'PushDevicesDocAccessFields_token_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_token_Update = {
+  __typename?: 'PushDevicesDocAccessFields_token_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_updatedAt = {
+  __typename?: 'PushDevicesDocAccessFields_updatedAt';
+  create?: Maybe<PushDevicesDocAccessFields_updatedAt_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_updatedAt_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_updatedAt_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_updatedAt_Update>;
+};
+
+export type PushDevicesDocAccessFields_updatedAt_Create = {
+  __typename?: 'PushDevicesDocAccessFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_updatedAt_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_updatedAt_Read = {
+  __typename?: 'PushDevicesDocAccessFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_updatedAt_Update = {
+  __typename?: 'PushDevicesDocAccessFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_user = {
+  __typename?: 'PushDevicesDocAccessFields_user';
+  create?: Maybe<PushDevicesDocAccessFields_user_Create>;
+  delete?: Maybe<PushDevicesDocAccessFields_user_Delete>;
+  read?: Maybe<PushDevicesDocAccessFields_user_Read>;
+  update?: Maybe<PushDevicesDocAccessFields_user_Update>;
+};
+
+export type PushDevicesDocAccessFields_user_Create = {
+  __typename?: 'PushDevicesDocAccessFields_user_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_user_Delete = {
+  __typename?: 'PushDevicesDocAccessFields_user_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_user_Read = {
+  __typename?: 'PushDevicesDocAccessFields_user_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesDocAccessFields_user_Update = {
+  __typename?: 'PushDevicesDocAccessFields_user_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields = {
+  __typename?: 'PushDevicesFields';
+  appVersion?: Maybe<PushDevicesFields_appVersion>;
+  createdAt?: Maybe<PushDevicesFields_createdAt>;
+  lastSeenAt?: Maybe<PushDevicesFields_lastSeenAt>;
+  platform?: Maybe<PushDevicesFields_platform>;
+  token?: Maybe<PushDevicesFields_token>;
+  updatedAt?: Maybe<PushDevicesFields_updatedAt>;
+  user?: Maybe<PushDevicesFields_user>;
+};
+
+export type PushDevicesFields_appVersion = {
+  __typename?: 'PushDevicesFields_appVersion';
+  create?: Maybe<PushDevicesFields_appVersion_Create>;
+  delete?: Maybe<PushDevicesFields_appVersion_Delete>;
+  read?: Maybe<PushDevicesFields_appVersion_Read>;
+  update?: Maybe<PushDevicesFields_appVersion_Update>;
+};
+
+export type PushDevicesFields_appVersion_Create = {
+  __typename?: 'PushDevicesFields_appVersion_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_appVersion_Delete = {
+  __typename?: 'PushDevicesFields_appVersion_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_appVersion_Read = {
+  __typename?: 'PushDevicesFields_appVersion_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_appVersion_Update = {
+  __typename?: 'PushDevicesFields_appVersion_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_createdAt = {
+  __typename?: 'PushDevicesFields_createdAt';
+  create?: Maybe<PushDevicesFields_createdAt_Create>;
+  delete?: Maybe<PushDevicesFields_createdAt_Delete>;
+  read?: Maybe<PushDevicesFields_createdAt_Read>;
+  update?: Maybe<PushDevicesFields_createdAt_Update>;
+};
+
+export type PushDevicesFields_createdAt_Create = {
+  __typename?: 'PushDevicesFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_createdAt_Delete = {
+  __typename?: 'PushDevicesFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_createdAt_Read = {
+  __typename?: 'PushDevicesFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_createdAt_Update = {
+  __typename?: 'PushDevicesFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_lastSeenAt = {
+  __typename?: 'PushDevicesFields_lastSeenAt';
+  create?: Maybe<PushDevicesFields_lastSeenAt_Create>;
+  delete?: Maybe<PushDevicesFields_lastSeenAt_Delete>;
+  read?: Maybe<PushDevicesFields_lastSeenAt_Read>;
+  update?: Maybe<PushDevicesFields_lastSeenAt_Update>;
+};
+
+export type PushDevicesFields_lastSeenAt_Create = {
+  __typename?: 'PushDevicesFields_lastSeenAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_lastSeenAt_Delete = {
+  __typename?: 'PushDevicesFields_lastSeenAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_lastSeenAt_Read = {
+  __typename?: 'PushDevicesFields_lastSeenAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_lastSeenAt_Update = {
+  __typename?: 'PushDevicesFields_lastSeenAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_platform = {
+  __typename?: 'PushDevicesFields_platform';
+  create?: Maybe<PushDevicesFields_platform_Create>;
+  delete?: Maybe<PushDevicesFields_platform_Delete>;
+  read?: Maybe<PushDevicesFields_platform_Read>;
+  update?: Maybe<PushDevicesFields_platform_Update>;
+};
+
+export type PushDevicesFields_platform_Create = {
+  __typename?: 'PushDevicesFields_platform_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_platform_Delete = {
+  __typename?: 'PushDevicesFields_platform_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_platform_Read = {
+  __typename?: 'PushDevicesFields_platform_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_platform_Update = {
+  __typename?: 'PushDevicesFields_platform_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_token = {
+  __typename?: 'PushDevicesFields_token';
+  create?: Maybe<PushDevicesFields_token_Create>;
+  delete?: Maybe<PushDevicesFields_token_Delete>;
+  read?: Maybe<PushDevicesFields_token_Read>;
+  update?: Maybe<PushDevicesFields_token_Update>;
+};
+
+export type PushDevicesFields_token_Create = {
+  __typename?: 'PushDevicesFields_token_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_token_Delete = {
+  __typename?: 'PushDevicesFields_token_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_token_Read = {
+  __typename?: 'PushDevicesFields_token_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_token_Update = {
+  __typename?: 'PushDevicesFields_token_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_updatedAt = {
+  __typename?: 'PushDevicesFields_updatedAt';
+  create?: Maybe<PushDevicesFields_updatedAt_Create>;
+  delete?: Maybe<PushDevicesFields_updatedAt_Delete>;
+  read?: Maybe<PushDevicesFields_updatedAt_Read>;
+  update?: Maybe<PushDevicesFields_updatedAt_Update>;
+};
+
+export type PushDevicesFields_updatedAt_Create = {
+  __typename?: 'PushDevicesFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_updatedAt_Delete = {
+  __typename?: 'PushDevicesFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_updatedAt_Read = {
+  __typename?: 'PushDevicesFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_updatedAt_Update = {
+  __typename?: 'PushDevicesFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_user = {
+  __typename?: 'PushDevicesFields_user';
+  create?: Maybe<PushDevicesFields_user_Create>;
+  delete?: Maybe<PushDevicesFields_user_Delete>;
+  read?: Maybe<PushDevicesFields_user_Read>;
+  update?: Maybe<PushDevicesFields_user_Update>;
+};
+
+export type PushDevicesFields_user_Create = {
+  __typename?: 'PushDevicesFields_user_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_user_Delete = {
+  __typename?: 'PushDevicesFields_user_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_user_Read = {
+  __typename?: 'PushDevicesFields_user_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesFields_user_Update = {
+  __typename?: 'PushDevicesFields_user_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushDevicesReadAccess = {
+  __typename?: 'PushDevicesReadAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesReadDocAccess = {
+  __typename?: 'PushDevicesReadDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesUpdateAccess = {
+  __typename?: 'PushDevicesUpdateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushDevicesUpdateDocAccess = {
+  __typename?: 'PushDevicesUpdateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLog = {
+  __typename?: 'PushLog';
+  campaign?: Maybe<PushCampaign>;
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  devices?: Maybe<Scalars['Float']['output']>;
+  errorCodes?: Maybe<Scalars['String']['output']>;
+  failed?: Maybe<Scalars['Float']['output']>;
+  id: Scalars['String']['output'];
+  key?: Maybe<Scalars['String']['output']>;
+  kind: PushLog_kind;
+  openedAt?: Maybe<Scalars['DateTime']['output']>;
+  sent?: Maybe<Scalars['Float']['output']>;
+  status?: Maybe<PushLog_status>;
+  tag?: Maybe<Scalars['String']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+  user: User;
+};
+
+export type PushLogCreateAccess = {
+  __typename?: 'PushLogCreateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogCreateDocAccess = {
+  __typename?: 'PushLogCreateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogDeleteAccess = {
+  __typename?: 'PushLogDeleteAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogDeleteDocAccess = {
+  __typename?: 'PushLogDeleteDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogDocAccessFields = {
+  __typename?: 'PushLogDocAccessFields';
+  campaign?: Maybe<PushLogDocAccessFields_campaign>;
+  createdAt?: Maybe<PushLogDocAccessFields_createdAt>;
+  devices?: Maybe<PushLogDocAccessFields_devices>;
+  errorCodes?: Maybe<PushLogDocAccessFields_errorCodes>;
+  failed?: Maybe<PushLogDocAccessFields_failed>;
+  key?: Maybe<PushLogDocAccessFields_key>;
+  kind?: Maybe<PushLogDocAccessFields_kind>;
+  openedAt?: Maybe<PushLogDocAccessFields_openedAt>;
+  sent?: Maybe<PushLogDocAccessFields_sent>;
+  status?: Maybe<PushLogDocAccessFields_status>;
+  tag?: Maybe<PushLogDocAccessFields_tag>;
+  title?: Maybe<PushLogDocAccessFields_title>;
+  updatedAt?: Maybe<PushLogDocAccessFields_updatedAt>;
+  user?: Maybe<PushLogDocAccessFields_user>;
+};
+
+export type PushLogDocAccessFields_campaign = {
+  __typename?: 'PushLogDocAccessFields_campaign';
+  create?: Maybe<PushLogDocAccessFields_campaign_Create>;
+  delete?: Maybe<PushLogDocAccessFields_campaign_Delete>;
+  read?: Maybe<PushLogDocAccessFields_campaign_Read>;
+  update?: Maybe<PushLogDocAccessFields_campaign_Update>;
+};
+
+export type PushLogDocAccessFields_campaign_Create = {
+  __typename?: 'PushLogDocAccessFields_campaign_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_campaign_Delete = {
+  __typename?: 'PushLogDocAccessFields_campaign_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_campaign_Read = {
+  __typename?: 'PushLogDocAccessFields_campaign_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_campaign_Update = {
+  __typename?: 'PushLogDocAccessFields_campaign_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_createdAt = {
+  __typename?: 'PushLogDocAccessFields_createdAt';
+  create?: Maybe<PushLogDocAccessFields_createdAt_Create>;
+  delete?: Maybe<PushLogDocAccessFields_createdAt_Delete>;
+  read?: Maybe<PushLogDocAccessFields_createdAt_Read>;
+  update?: Maybe<PushLogDocAccessFields_createdAt_Update>;
+};
+
+export type PushLogDocAccessFields_createdAt_Create = {
+  __typename?: 'PushLogDocAccessFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_createdAt_Delete = {
+  __typename?: 'PushLogDocAccessFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_createdAt_Read = {
+  __typename?: 'PushLogDocAccessFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_createdAt_Update = {
+  __typename?: 'PushLogDocAccessFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_devices = {
+  __typename?: 'PushLogDocAccessFields_devices';
+  create?: Maybe<PushLogDocAccessFields_devices_Create>;
+  delete?: Maybe<PushLogDocAccessFields_devices_Delete>;
+  read?: Maybe<PushLogDocAccessFields_devices_Read>;
+  update?: Maybe<PushLogDocAccessFields_devices_Update>;
+};
+
+export type PushLogDocAccessFields_devices_Create = {
+  __typename?: 'PushLogDocAccessFields_devices_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_devices_Delete = {
+  __typename?: 'PushLogDocAccessFields_devices_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_devices_Read = {
+  __typename?: 'PushLogDocAccessFields_devices_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_devices_Update = {
+  __typename?: 'PushLogDocAccessFields_devices_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_errorCodes = {
+  __typename?: 'PushLogDocAccessFields_errorCodes';
+  create?: Maybe<PushLogDocAccessFields_errorCodes_Create>;
+  delete?: Maybe<PushLogDocAccessFields_errorCodes_Delete>;
+  read?: Maybe<PushLogDocAccessFields_errorCodes_Read>;
+  update?: Maybe<PushLogDocAccessFields_errorCodes_Update>;
+};
+
+export type PushLogDocAccessFields_errorCodes_Create = {
+  __typename?: 'PushLogDocAccessFields_errorCodes_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_errorCodes_Delete = {
+  __typename?: 'PushLogDocAccessFields_errorCodes_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_errorCodes_Read = {
+  __typename?: 'PushLogDocAccessFields_errorCodes_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_errorCodes_Update = {
+  __typename?: 'PushLogDocAccessFields_errorCodes_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_failed = {
+  __typename?: 'PushLogDocAccessFields_failed';
+  create?: Maybe<PushLogDocAccessFields_failed_Create>;
+  delete?: Maybe<PushLogDocAccessFields_failed_Delete>;
+  read?: Maybe<PushLogDocAccessFields_failed_Read>;
+  update?: Maybe<PushLogDocAccessFields_failed_Update>;
+};
+
+export type PushLogDocAccessFields_failed_Create = {
+  __typename?: 'PushLogDocAccessFields_failed_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_failed_Delete = {
+  __typename?: 'PushLogDocAccessFields_failed_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_failed_Read = {
+  __typename?: 'PushLogDocAccessFields_failed_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_failed_Update = {
+  __typename?: 'PushLogDocAccessFields_failed_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_key = {
+  __typename?: 'PushLogDocAccessFields_key';
+  create?: Maybe<PushLogDocAccessFields_key_Create>;
+  delete?: Maybe<PushLogDocAccessFields_key_Delete>;
+  read?: Maybe<PushLogDocAccessFields_key_Read>;
+  update?: Maybe<PushLogDocAccessFields_key_Update>;
+};
+
+export type PushLogDocAccessFields_key_Create = {
+  __typename?: 'PushLogDocAccessFields_key_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_key_Delete = {
+  __typename?: 'PushLogDocAccessFields_key_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_key_Read = {
+  __typename?: 'PushLogDocAccessFields_key_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_key_Update = {
+  __typename?: 'PushLogDocAccessFields_key_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_kind = {
+  __typename?: 'PushLogDocAccessFields_kind';
+  create?: Maybe<PushLogDocAccessFields_kind_Create>;
+  delete?: Maybe<PushLogDocAccessFields_kind_Delete>;
+  read?: Maybe<PushLogDocAccessFields_kind_Read>;
+  update?: Maybe<PushLogDocAccessFields_kind_Update>;
+};
+
+export type PushLogDocAccessFields_kind_Create = {
+  __typename?: 'PushLogDocAccessFields_kind_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_kind_Delete = {
+  __typename?: 'PushLogDocAccessFields_kind_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_kind_Read = {
+  __typename?: 'PushLogDocAccessFields_kind_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_kind_Update = {
+  __typename?: 'PushLogDocAccessFields_kind_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_openedAt = {
+  __typename?: 'PushLogDocAccessFields_openedAt';
+  create?: Maybe<PushLogDocAccessFields_openedAt_Create>;
+  delete?: Maybe<PushLogDocAccessFields_openedAt_Delete>;
+  read?: Maybe<PushLogDocAccessFields_openedAt_Read>;
+  update?: Maybe<PushLogDocAccessFields_openedAt_Update>;
+};
+
+export type PushLogDocAccessFields_openedAt_Create = {
+  __typename?: 'PushLogDocAccessFields_openedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_openedAt_Delete = {
+  __typename?: 'PushLogDocAccessFields_openedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_openedAt_Read = {
+  __typename?: 'PushLogDocAccessFields_openedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_openedAt_Update = {
+  __typename?: 'PushLogDocAccessFields_openedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_sent = {
+  __typename?: 'PushLogDocAccessFields_sent';
+  create?: Maybe<PushLogDocAccessFields_sent_Create>;
+  delete?: Maybe<PushLogDocAccessFields_sent_Delete>;
+  read?: Maybe<PushLogDocAccessFields_sent_Read>;
+  update?: Maybe<PushLogDocAccessFields_sent_Update>;
+};
+
+export type PushLogDocAccessFields_sent_Create = {
+  __typename?: 'PushLogDocAccessFields_sent_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_sent_Delete = {
+  __typename?: 'PushLogDocAccessFields_sent_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_sent_Read = {
+  __typename?: 'PushLogDocAccessFields_sent_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_sent_Update = {
+  __typename?: 'PushLogDocAccessFields_sent_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_status = {
+  __typename?: 'PushLogDocAccessFields_status';
+  create?: Maybe<PushLogDocAccessFields_status_Create>;
+  delete?: Maybe<PushLogDocAccessFields_status_Delete>;
+  read?: Maybe<PushLogDocAccessFields_status_Read>;
+  update?: Maybe<PushLogDocAccessFields_status_Update>;
+};
+
+export type PushLogDocAccessFields_status_Create = {
+  __typename?: 'PushLogDocAccessFields_status_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_status_Delete = {
+  __typename?: 'PushLogDocAccessFields_status_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_status_Read = {
+  __typename?: 'PushLogDocAccessFields_status_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_status_Update = {
+  __typename?: 'PushLogDocAccessFields_status_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_tag = {
+  __typename?: 'PushLogDocAccessFields_tag';
+  create?: Maybe<PushLogDocAccessFields_tag_Create>;
+  delete?: Maybe<PushLogDocAccessFields_tag_Delete>;
+  read?: Maybe<PushLogDocAccessFields_tag_Read>;
+  update?: Maybe<PushLogDocAccessFields_tag_Update>;
+};
+
+export type PushLogDocAccessFields_tag_Create = {
+  __typename?: 'PushLogDocAccessFields_tag_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_tag_Delete = {
+  __typename?: 'PushLogDocAccessFields_tag_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_tag_Read = {
+  __typename?: 'PushLogDocAccessFields_tag_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_tag_Update = {
+  __typename?: 'PushLogDocAccessFields_tag_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_title = {
+  __typename?: 'PushLogDocAccessFields_title';
+  create?: Maybe<PushLogDocAccessFields_title_Create>;
+  delete?: Maybe<PushLogDocAccessFields_title_Delete>;
+  read?: Maybe<PushLogDocAccessFields_title_Read>;
+  update?: Maybe<PushLogDocAccessFields_title_Update>;
+};
+
+export type PushLogDocAccessFields_title_Create = {
+  __typename?: 'PushLogDocAccessFields_title_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_title_Delete = {
+  __typename?: 'PushLogDocAccessFields_title_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_title_Read = {
+  __typename?: 'PushLogDocAccessFields_title_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_title_Update = {
+  __typename?: 'PushLogDocAccessFields_title_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_updatedAt = {
+  __typename?: 'PushLogDocAccessFields_updatedAt';
+  create?: Maybe<PushLogDocAccessFields_updatedAt_Create>;
+  delete?: Maybe<PushLogDocAccessFields_updatedAt_Delete>;
+  read?: Maybe<PushLogDocAccessFields_updatedAt_Read>;
+  update?: Maybe<PushLogDocAccessFields_updatedAt_Update>;
+};
+
+export type PushLogDocAccessFields_updatedAt_Create = {
+  __typename?: 'PushLogDocAccessFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_updatedAt_Delete = {
+  __typename?: 'PushLogDocAccessFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_updatedAt_Read = {
+  __typename?: 'PushLogDocAccessFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_updatedAt_Update = {
+  __typename?: 'PushLogDocAccessFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_user = {
+  __typename?: 'PushLogDocAccessFields_user';
+  create?: Maybe<PushLogDocAccessFields_user_Create>;
+  delete?: Maybe<PushLogDocAccessFields_user_Delete>;
+  read?: Maybe<PushLogDocAccessFields_user_Read>;
+  update?: Maybe<PushLogDocAccessFields_user_Update>;
+};
+
+export type PushLogDocAccessFields_user_Create = {
+  __typename?: 'PushLogDocAccessFields_user_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_user_Delete = {
+  __typename?: 'PushLogDocAccessFields_user_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_user_Read = {
+  __typename?: 'PushLogDocAccessFields_user_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogDocAccessFields_user_Update = {
+  __typename?: 'PushLogDocAccessFields_user_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields = {
+  __typename?: 'PushLogFields';
+  campaign?: Maybe<PushLogFields_campaign>;
+  createdAt?: Maybe<PushLogFields_createdAt>;
+  devices?: Maybe<PushLogFields_devices>;
+  errorCodes?: Maybe<PushLogFields_errorCodes>;
+  failed?: Maybe<PushLogFields_failed>;
+  key?: Maybe<PushLogFields_key>;
+  kind?: Maybe<PushLogFields_kind>;
+  openedAt?: Maybe<PushLogFields_openedAt>;
+  sent?: Maybe<PushLogFields_sent>;
+  status?: Maybe<PushLogFields_status>;
+  tag?: Maybe<PushLogFields_tag>;
+  title?: Maybe<PushLogFields_title>;
+  updatedAt?: Maybe<PushLogFields_updatedAt>;
+  user?: Maybe<PushLogFields_user>;
+};
+
+export type PushLogFields_campaign = {
+  __typename?: 'PushLogFields_campaign';
+  create?: Maybe<PushLogFields_campaign_Create>;
+  delete?: Maybe<PushLogFields_campaign_Delete>;
+  read?: Maybe<PushLogFields_campaign_Read>;
+  update?: Maybe<PushLogFields_campaign_Update>;
+};
+
+export type PushLogFields_campaign_Create = {
+  __typename?: 'PushLogFields_campaign_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_campaign_Delete = {
+  __typename?: 'PushLogFields_campaign_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_campaign_Read = {
+  __typename?: 'PushLogFields_campaign_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_campaign_Update = {
+  __typename?: 'PushLogFields_campaign_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_createdAt = {
+  __typename?: 'PushLogFields_createdAt';
+  create?: Maybe<PushLogFields_createdAt_Create>;
+  delete?: Maybe<PushLogFields_createdAt_Delete>;
+  read?: Maybe<PushLogFields_createdAt_Read>;
+  update?: Maybe<PushLogFields_createdAt_Update>;
+};
+
+export type PushLogFields_createdAt_Create = {
+  __typename?: 'PushLogFields_createdAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_createdAt_Delete = {
+  __typename?: 'PushLogFields_createdAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_createdAt_Read = {
+  __typename?: 'PushLogFields_createdAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_createdAt_Update = {
+  __typename?: 'PushLogFields_createdAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_devices = {
+  __typename?: 'PushLogFields_devices';
+  create?: Maybe<PushLogFields_devices_Create>;
+  delete?: Maybe<PushLogFields_devices_Delete>;
+  read?: Maybe<PushLogFields_devices_Read>;
+  update?: Maybe<PushLogFields_devices_Update>;
+};
+
+export type PushLogFields_devices_Create = {
+  __typename?: 'PushLogFields_devices_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_devices_Delete = {
+  __typename?: 'PushLogFields_devices_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_devices_Read = {
+  __typename?: 'PushLogFields_devices_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_devices_Update = {
+  __typename?: 'PushLogFields_devices_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_errorCodes = {
+  __typename?: 'PushLogFields_errorCodes';
+  create?: Maybe<PushLogFields_errorCodes_Create>;
+  delete?: Maybe<PushLogFields_errorCodes_Delete>;
+  read?: Maybe<PushLogFields_errorCodes_Read>;
+  update?: Maybe<PushLogFields_errorCodes_Update>;
+};
+
+export type PushLogFields_errorCodes_Create = {
+  __typename?: 'PushLogFields_errorCodes_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_errorCodes_Delete = {
+  __typename?: 'PushLogFields_errorCodes_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_errorCodes_Read = {
+  __typename?: 'PushLogFields_errorCodes_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_errorCodes_Update = {
+  __typename?: 'PushLogFields_errorCodes_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_failed = {
+  __typename?: 'PushLogFields_failed';
+  create?: Maybe<PushLogFields_failed_Create>;
+  delete?: Maybe<PushLogFields_failed_Delete>;
+  read?: Maybe<PushLogFields_failed_Read>;
+  update?: Maybe<PushLogFields_failed_Update>;
+};
+
+export type PushLogFields_failed_Create = {
+  __typename?: 'PushLogFields_failed_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_failed_Delete = {
+  __typename?: 'PushLogFields_failed_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_failed_Read = {
+  __typename?: 'PushLogFields_failed_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_failed_Update = {
+  __typename?: 'PushLogFields_failed_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_key = {
+  __typename?: 'PushLogFields_key';
+  create?: Maybe<PushLogFields_key_Create>;
+  delete?: Maybe<PushLogFields_key_Delete>;
+  read?: Maybe<PushLogFields_key_Read>;
+  update?: Maybe<PushLogFields_key_Update>;
+};
+
+export type PushLogFields_key_Create = {
+  __typename?: 'PushLogFields_key_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_key_Delete = {
+  __typename?: 'PushLogFields_key_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_key_Read = {
+  __typename?: 'PushLogFields_key_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_key_Update = {
+  __typename?: 'PushLogFields_key_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_kind = {
+  __typename?: 'PushLogFields_kind';
+  create?: Maybe<PushLogFields_kind_Create>;
+  delete?: Maybe<PushLogFields_kind_Delete>;
+  read?: Maybe<PushLogFields_kind_Read>;
+  update?: Maybe<PushLogFields_kind_Update>;
+};
+
+export type PushLogFields_kind_Create = {
+  __typename?: 'PushLogFields_kind_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_kind_Delete = {
+  __typename?: 'PushLogFields_kind_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_kind_Read = {
+  __typename?: 'PushLogFields_kind_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_kind_Update = {
+  __typename?: 'PushLogFields_kind_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_openedAt = {
+  __typename?: 'PushLogFields_openedAt';
+  create?: Maybe<PushLogFields_openedAt_Create>;
+  delete?: Maybe<PushLogFields_openedAt_Delete>;
+  read?: Maybe<PushLogFields_openedAt_Read>;
+  update?: Maybe<PushLogFields_openedAt_Update>;
+};
+
+export type PushLogFields_openedAt_Create = {
+  __typename?: 'PushLogFields_openedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_openedAt_Delete = {
+  __typename?: 'PushLogFields_openedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_openedAt_Read = {
+  __typename?: 'PushLogFields_openedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_openedAt_Update = {
+  __typename?: 'PushLogFields_openedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_sent = {
+  __typename?: 'PushLogFields_sent';
+  create?: Maybe<PushLogFields_sent_Create>;
+  delete?: Maybe<PushLogFields_sent_Delete>;
+  read?: Maybe<PushLogFields_sent_Read>;
+  update?: Maybe<PushLogFields_sent_Update>;
+};
+
+export type PushLogFields_sent_Create = {
+  __typename?: 'PushLogFields_sent_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_sent_Delete = {
+  __typename?: 'PushLogFields_sent_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_sent_Read = {
+  __typename?: 'PushLogFields_sent_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_sent_Update = {
+  __typename?: 'PushLogFields_sent_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_status = {
+  __typename?: 'PushLogFields_status';
+  create?: Maybe<PushLogFields_status_Create>;
+  delete?: Maybe<PushLogFields_status_Delete>;
+  read?: Maybe<PushLogFields_status_Read>;
+  update?: Maybe<PushLogFields_status_Update>;
+};
+
+export type PushLogFields_status_Create = {
+  __typename?: 'PushLogFields_status_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_status_Delete = {
+  __typename?: 'PushLogFields_status_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_status_Read = {
+  __typename?: 'PushLogFields_status_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_status_Update = {
+  __typename?: 'PushLogFields_status_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_tag = {
+  __typename?: 'PushLogFields_tag';
+  create?: Maybe<PushLogFields_tag_Create>;
+  delete?: Maybe<PushLogFields_tag_Delete>;
+  read?: Maybe<PushLogFields_tag_Read>;
+  update?: Maybe<PushLogFields_tag_Update>;
+};
+
+export type PushLogFields_tag_Create = {
+  __typename?: 'PushLogFields_tag_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_tag_Delete = {
+  __typename?: 'PushLogFields_tag_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_tag_Read = {
+  __typename?: 'PushLogFields_tag_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_tag_Update = {
+  __typename?: 'PushLogFields_tag_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_title = {
+  __typename?: 'PushLogFields_title';
+  create?: Maybe<PushLogFields_title_Create>;
+  delete?: Maybe<PushLogFields_title_Delete>;
+  read?: Maybe<PushLogFields_title_Read>;
+  update?: Maybe<PushLogFields_title_Update>;
+};
+
+export type PushLogFields_title_Create = {
+  __typename?: 'PushLogFields_title_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_title_Delete = {
+  __typename?: 'PushLogFields_title_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_title_Read = {
+  __typename?: 'PushLogFields_title_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_title_Update = {
+  __typename?: 'PushLogFields_title_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_updatedAt = {
+  __typename?: 'PushLogFields_updatedAt';
+  create?: Maybe<PushLogFields_updatedAt_Create>;
+  delete?: Maybe<PushLogFields_updatedAt_Delete>;
+  read?: Maybe<PushLogFields_updatedAt_Read>;
+  update?: Maybe<PushLogFields_updatedAt_Update>;
+};
+
+export type PushLogFields_updatedAt_Create = {
+  __typename?: 'PushLogFields_updatedAt_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_updatedAt_Delete = {
+  __typename?: 'PushLogFields_updatedAt_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_updatedAt_Read = {
+  __typename?: 'PushLogFields_updatedAt_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_updatedAt_Update = {
+  __typename?: 'PushLogFields_updatedAt_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_user = {
+  __typename?: 'PushLogFields_user';
+  create?: Maybe<PushLogFields_user_Create>;
+  delete?: Maybe<PushLogFields_user_Delete>;
+  read?: Maybe<PushLogFields_user_Read>;
+  update?: Maybe<PushLogFields_user_Update>;
+};
+
+export type PushLogFields_user_Create = {
+  __typename?: 'PushLogFields_user_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_user_Delete = {
+  __typename?: 'PushLogFields_user_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_user_Read = {
+  __typename?: 'PushLogFields_user_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogFields_user_Update = {
+  __typename?: 'PushLogFields_user_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type PushLogReadAccess = {
+  __typename?: 'PushLogReadAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogReadDocAccess = {
+  __typename?: 'PushLogReadDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogUpdateAccess = {
+  __typename?: 'PushLogUpdateAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export type PushLogUpdateDocAccess = {
+  __typename?: 'PushLogUpdateDocAccess';
+  permission: Scalars['Boolean']['output'];
+  where?: Maybe<Scalars['JSONObject']['output']>;
+};
+
+export enum PushLogUpdate_kind_MutationInput {
+  announcement = 'announcement',
+  balance = 'balance',
+  bills = 'bills',
+  digest = 'digest',
+  sms_sync = 'sms_sync',
+  transaction = 'transaction',
+  weekly = 'weekly'
+}
+
+export enum PushLogUpdate_status_MutationInput {
+  failed = 'failed',
+  no_devices = 'no_devices',
+  pending = 'pending',
+  sent = 'sent',
+  skipped = 'skipped'
+}
+
+export type PushLog_campaign_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+};
+
+export type PushLog_createdAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushLog_devices_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type PushLog_errorCodes_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushLog_failed_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export type PushLog_id_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushLog_key_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export enum PushLog_kind {
+  announcement = 'announcement',
+  balance = 'balance',
+  bills = 'bills',
+  digest = 'digest',
+  sms_sync = 'sms_sync',
+  transaction = 'transaction',
+  weekly = 'weekly'
+}
+
+export enum PushLog_kind_Input {
+  announcement = 'announcement',
+  balance = 'balance',
+  bills = 'bills',
+  digest = 'digest',
+  sms_sync = 'sms_sync',
+  transaction = 'transaction',
+  weekly = 'weekly'
+}
+
+export enum PushLog_kind_MutationInput {
+  announcement = 'announcement',
+  balance = 'balance',
+  bills = 'bills',
+  digest = 'digest',
+  sms_sync = 'sms_sync',
+  transaction = 'transaction',
+  weekly = 'weekly'
+}
+
+export type PushLog_kind_operator = {
+  all?: InputMaybe<Array<InputMaybe<PushLog_kind_Input>>>;
+  equals?: InputMaybe<PushLog_kind_Input>;
+  in?: InputMaybe<Array<InputMaybe<PushLog_kind_Input>>>;
+  not_equals?: InputMaybe<PushLog_kind_Input>;
+  not_in?: InputMaybe<Array<InputMaybe<PushLog_kind_Input>>>;
+};
+
+export type PushLog_openedAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushLog_sent_operator = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['Float']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  less_than?: InputMaybe<Scalars['Float']['input']>;
+  less_than_equal?: InputMaybe<Scalars['Float']['input']>;
+  not_equals?: InputMaybe<Scalars['Float']['input']>;
+};
+
+export enum PushLog_status {
+  failed = 'failed',
+  no_devices = 'no_devices',
+  pending = 'pending',
+  sent = 'sent',
+  skipped = 'skipped'
+}
+
+export enum PushLog_status_Input {
+  failed = 'failed',
+  no_devices = 'no_devices',
+  pending = 'pending',
+  sent = 'sent',
+  skipped = 'skipped'
+}
+
+export enum PushLog_status_MutationInput {
+  failed = 'failed',
+  no_devices = 'no_devices',
+  pending = 'pending',
+  sent = 'sent',
+  skipped = 'skipped'
+}
+
+export type PushLog_status_operator = {
+  all?: InputMaybe<Array<InputMaybe<PushLog_status_Input>>>;
+  equals?: InputMaybe<PushLog_status_Input>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<PushLog_status_Input>>>;
+  not_equals?: InputMaybe<PushLog_status_Input>;
+  not_in?: InputMaybe<Array<InputMaybe<PushLog_status_Input>>>;
+};
+
+export type PushLog_tag_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushLog_title_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contains?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  like?: InputMaybe<Scalars['String']['input']>;
+  not_equals?: InputMaybe<Scalars['String']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type PushLog_updatedAt_operator = {
+  equals?: InputMaybe<Scalars['DateTime']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  greater_than?: InputMaybe<Scalars['DateTime']['input']>;
+  greater_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than?: InputMaybe<Scalars['DateTime']['input']>;
+  less_than_equal?: InputMaybe<Scalars['DateTime']['input']>;
+  like?: InputMaybe<Scalars['DateTime']['input']>;
+  not_equals?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type PushLog_user_operator = {
+  all?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  equals?: InputMaybe<Scalars['JSON']['input']>;
+  in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+  not_equals?: InputMaybe<Scalars['JSON']['input']>;
+  not_in?: InputMaybe<Array<InputMaybe<Scalars['JSON']['input']>>>;
+};
+
+export type PushLog_where = {
+  AND?: InputMaybe<Array<InputMaybe<PushLog_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushLog_where_or>>>;
+  campaign?: InputMaybe<PushLog_campaign_operator>;
+  createdAt?: InputMaybe<PushLog_createdAt_operator>;
+  devices?: InputMaybe<PushLog_devices_operator>;
+  errorCodes?: InputMaybe<PushLog_errorCodes_operator>;
+  failed?: InputMaybe<PushLog_failed_operator>;
+  id?: InputMaybe<PushLog_id_operator>;
+  key?: InputMaybe<PushLog_key_operator>;
+  kind?: InputMaybe<PushLog_kind_operator>;
+  openedAt?: InputMaybe<PushLog_openedAt_operator>;
+  sent?: InputMaybe<PushLog_sent_operator>;
+  status?: InputMaybe<PushLog_status_operator>;
+  tag?: InputMaybe<PushLog_tag_operator>;
+  title?: InputMaybe<PushLog_title_operator>;
+  updatedAt?: InputMaybe<PushLog_updatedAt_operator>;
+  user?: InputMaybe<PushLog_user_operator>;
+};
+
+export type PushLog_where_and = {
+  AND?: InputMaybe<Array<InputMaybe<PushLog_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushLog_where_or>>>;
+  campaign?: InputMaybe<PushLog_campaign_operator>;
+  createdAt?: InputMaybe<PushLog_createdAt_operator>;
+  devices?: InputMaybe<PushLog_devices_operator>;
+  errorCodes?: InputMaybe<PushLog_errorCodes_operator>;
+  failed?: InputMaybe<PushLog_failed_operator>;
+  id?: InputMaybe<PushLog_id_operator>;
+  key?: InputMaybe<PushLog_key_operator>;
+  kind?: InputMaybe<PushLog_kind_operator>;
+  openedAt?: InputMaybe<PushLog_openedAt_operator>;
+  sent?: InputMaybe<PushLog_sent_operator>;
+  status?: InputMaybe<PushLog_status_operator>;
+  tag?: InputMaybe<PushLog_tag_operator>;
+  title?: InputMaybe<PushLog_title_operator>;
+  updatedAt?: InputMaybe<PushLog_updatedAt_operator>;
+  user?: InputMaybe<PushLog_user_operator>;
+};
+
+export type PushLog_where_or = {
+  AND?: InputMaybe<Array<InputMaybe<PushLog_where_and>>>;
+  OR?: InputMaybe<Array<InputMaybe<PushLog_where_or>>>;
+  campaign?: InputMaybe<PushLog_campaign_operator>;
+  createdAt?: InputMaybe<PushLog_createdAt_operator>;
+  devices?: InputMaybe<PushLog_devices_operator>;
+  errorCodes?: InputMaybe<PushLog_errorCodes_operator>;
+  failed?: InputMaybe<PushLog_failed_operator>;
+  id?: InputMaybe<PushLog_id_operator>;
+  key?: InputMaybe<PushLog_key_operator>;
+  kind?: InputMaybe<PushLog_kind_operator>;
+  openedAt?: InputMaybe<PushLog_openedAt_operator>;
+  sent?: InputMaybe<PushLog_sent_operator>;
+  status?: InputMaybe<PushLog_status_operator>;
+  tag?: InputMaybe<PushLog_tag_operator>;
+  title?: InputMaybe<PushLog_title_operator>;
+  updatedAt?: InputMaybe<PushLog_updatedAt_operator>;
+  user?: InputMaybe<PushLog_user_operator>;
+};
+
+export type PushLogs = {
+  __typename?: 'PushLogs';
+  docs: Array<PushLog>;
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPrevPage: Scalars['Boolean']['output'];
+  limit: Scalars['Int']['output'];
+  nextPage?: Maybe<Scalars['Int']['output']>;
+  offset?: Maybe<Scalars['Int']['output']>;
+  page: Scalars['Int']['output'];
+  pagingCounter: Scalars['Int']['output'];
+  prevPage?: Maybe<Scalars['Int']['output']>;
+  totalDocs: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
 };
 
 export type Query = {
@@ -18990,6 +22991,8 @@ export type Query = {
   CapturedSmsList?: Maybe<CapturedSmsList>;
   Categories?: Maybe<Categories>;
   Category?: Maybe<Category>;
+  DuplicateDismissal?: Maybe<DuplicateDismissal>;
+  DuplicateDismissals?: Maybe<DuplicateDismissals>;
   Media?: Maybe<Media>;
   OauthAccount?: Maybe<OauthAccount>;
   OauthAccounts?: Maybe<OauthAccounts>;
@@ -19007,6 +23010,12 @@ export type Query = {
   PayloadPreferences?: Maybe<PayloadPreferences>;
   People?: Maybe<People>;
   Person?: Maybe<Person>;
+  PushCampaign?: Maybe<PushCampaign>;
+  PushCampaigns?: Maybe<PushCampaigns>;
+  PushDevice?: Maybe<PushDevice>;
+  PushDevices?: Maybe<PushDevices>;
+  PushLog?: Maybe<PushLog>;
+  PushLogs?: Maybe<PushLogs>;
   Reminder?: Maybe<Reminder>;
   Reminders?: Maybe<Reminders>;
   Tag?: Maybe<Tag>;
@@ -19024,6 +23033,7 @@ export type Query = {
   allMedia?: Maybe<allMedia>;
   balanceChecks: Array<BalanceCheck>;
   budgetsOverview: Scalars['SearchJSON']['output'];
+  categoryCleanup?: Maybe<Scalars['CleanupJSON']['output']>;
   categoryReview?: Maybe<Array<Maybe<Scalars['CategoryReviewItem']['output']>>>;
   countAccounts?: Maybe<countAccounts>;
   countAiPrompts?: Maybe<countAiPrompts>;
@@ -19031,6 +23041,7 @@ export type Query = {
   countBudgets?: Maybe<countBudgets>;
   countCapturedSmsList?: Maybe<countCapturedSmsList>;
   countCategories?: Maybe<countCategories>;
+  countDuplicateDismissals?: Maybe<countDuplicateDismissals>;
   countOauthAccounts?: Maybe<countOauthAccounts>;
   countOauthCodes?: Maybe<countOauthCodes>;
   countPages?: Maybe<countPages>;
@@ -19039,6 +23050,9 @@ export type Query = {
   countPayloadMcpApiKeys?: Maybe<countPayloadMcpApiKeys>;
   countPayloadPreferences?: Maybe<countPayloadPreferences>;
   countPeople?: Maybe<countPeople>;
+  countPushCampaigns?: Maybe<countPushCampaigns>;
+  countPushDevices?: Maybe<countPushDevices>;
+  countPushLogs?: Maybe<countPushLogs>;
   countReminders?: Maybe<countReminders>;
   countTags?: Maybe<countTags>;
   countTransactionEmbeddings?: Maybe<countTransactionEmbeddings>;
@@ -19057,6 +23071,7 @@ export type Query = {
   docAccessBudget?: Maybe<budgetsDocAccess>;
   docAccessCapturedSms?: Maybe<captured_smsDocAccess>;
   docAccessCategory?: Maybe<categoriesDocAccess>;
+  docAccessDuplicateDismissal?: Maybe<duplicate_dismissalsDocAccess>;
   docAccessMedia?: Maybe<mediaDocAccess>;
   docAccessOauthAccount?: Maybe<oauth_accountsDocAccess>;
   docAccessOauthCode?: Maybe<oauth_codesDocAccess>;
@@ -19066,6 +23081,9 @@ export type Query = {
   docAccessPayloadMcpApiKey?: Maybe<payload_mcp_api_keysDocAccess>;
   docAccessPayloadPreference?: Maybe<payload_preferencesDocAccess>;
   docAccessPerson?: Maybe<peopleDocAccess>;
+  docAccessPushCampaign?: Maybe<push_campaignsDocAccess>;
+  docAccessPushDevice?: Maybe<push_devicesDocAccess>;
+  docAccessPushLog?: Maybe<push_logDocAccess>;
   docAccessReminder?: Maybe<remindersDocAccess>;
   docAccessTag?: Maybe<tagsDocAccess>;
   docAccessTransaction?: Maybe<transactionsDocAccess>;
@@ -19073,6 +23091,8 @@ export type Query = {
   docAccessTransactionLink?: Maybe<transaction_linksDocAccess>;
   docAccessUser?: Maybe<usersDocAccess>;
   docAccessUserSetting?: Maybe<user_settingsDocAccess>;
+  duplicateGroups?: Maybe<Array<Maybe<Scalars['CleanupJSON']['output']>>>;
+  historyTotals: Scalars['SearchJSON']['output'];
   initializedPayloadMcpApiKey?: Maybe<Scalars['Boolean']['output']>;
   initializedUser?: Maybe<Scalars['Boolean']['output']>;
   insights: Scalars['SearchJSON']['output'];
@@ -19218,6 +23238,26 @@ export type QueryCategoryArgs = {
   id: Scalars['String']['input'];
   select?: InputMaybe<Scalars['Boolean']['input']>;
   trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryDuplicateDismissalArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryDuplicateDismissalsArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pagination?: InputMaybe<Scalars['Boolean']['input']>;
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Scalars['String']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<DuplicateDismissal_where>;
 };
 
 
@@ -19386,6 +23426,66 @@ export type QueryPersonArgs = {
   id: Scalars['String']['input'];
   select?: InputMaybe<Scalars['Boolean']['input']>;
   trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryPushCampaignArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryPushCampaignsArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pagination?: InputMaybe<Scalars['Boolean']['input']>;
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Scalars['String']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<PushCampaign_where>;
+};
+
+
+export type QueryPushDeviceArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryPushDevicesArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pagination?: InputMaybe<Scalars['Boolean']['input']>;
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Scalars['String']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<PushDevice_where>;
+};
+
+
+export type QueryPushLogArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['String']['input'];
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryPushLogsArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pagination?: InputMaybe<Scalars['Boolean']['input']>;
+  select?: InputMaybe<Scalars['Boolean']['input']>;
+  sort?: InputMaybe<Scalars['String']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<PushLog_where>;
 };
 
 
@@ -19588,6 +23688,13 @@ export type QuerycountCategoriesArgs = {
 };
 
 
+export type QuerycountDuplicateDismissalsArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<DuplicateDismissal_where>;
+};
+
+
 export type QuerycountOauthAccountsArgs = {
   draft?: InputMaybe<Scalars['Boolean']['input']>;
   trash?: InputMaybe<Scalars['Boolean']['input']>;
@@ -19641,6 +23748,27 @@ export type QuerycountPeopleArgs = {
   draft?: InputMaybe<Scalars['Boolean']['input']>;
   trash?: InputMaybe<Scalars['Boolean']['input']>;
   where?: InputMaybe<Person_where>;
+};
+
+
+export type QuerycountPushCampaignsArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<PushCampaign_where>;
+};
+
+
+export type QuerycountPushDevicesArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<PushDevice_where>;
+};
+
+
+export type QuerycountPushLogsArgs = {
+  draft?: InputMaybe<Scalars['Boolean']['input']>;
+  trash?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<PushLog_where>;
 };
 
 
@@ -19735,6 +23863,11 @@ export type QuerydocAccessCategoryArgs = {
 };
 
 
+export type QuerydocAccessDuplicateDismissalArgs = {
+  id: Scalars['String']['input'];
+};
+
+
 export type QuerydocAccessMediaArgs = {
   id: Scalars['String']['input'];
 };
@@ -19780,6 +23913,21 @@ export type QuerydocAccessPersonArgs = {
 };
 
 
+export type QuerydocAccessPushCampaignArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QuerydocAccessPushDeviceArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QuerydocAccessPushLogArgs = {
+  id: Scalars['String']['input'];
+};
+
+
 export type QuerydocAccessReminderArgs = {
   id: Scalars['String']['input'];
 };
@@ -19812,6 +23960,18 @@ export type QuerydocAccessUserArgs = {
 
 export type QuerydocAccessUserSettingArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryduplicateGroupsArgs = {
+  months?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryhistoryTotalsArgs = {
+  from: Scalars['String']['input'];
+  to: Scalars['String']['input'];
+  where?: InputMaybe<Scalars['SearchJSON']['input']>;
 };
 
 
@@ -25646,6 +29806,7 @@ export type UserSetting = {
   id: Scalars['String']['output'];
   locale?: Maybe<Scalars['String']['output']>;
   preferredModel?: Maybe<Scalars['String']['output']>;
+  pushNotifications?: Maybe<UserSetting_PushNotifications>;
   smsAutoConfirm?: Maybe<Scalars['Boolean']['output']>;
   smsAutoConfirmMaxAmount?: Maybe<Scalars['Float']['output']>;
   smsReplyAction?: Maybe<UserSetting_smsReplyAction>;
@@ -25670,6 +29831,15 @@ export enum UserSettingUpdate_theme_MutationInput {
   light = 'light',
   system = 'system'
 }
+
+export type UserSetting_PushNotifications = {
+  __typename?: 'UserSetting_PushNotifications';
+  balance?: Maybe<Scalars['Boolean']['output']>;
+  bills?: Maybe<Scalars['Boolean']['output']>;
+  digest?: Maybe<Scalars['Boolean']['output']>;
+  transactions?: Maybe<Scalars['Boolean']['output']>;
+  weekly?: Maybe<Scalars['Boolean']['output']>;
+};
 
 export type UserSetting_aiNarrowPrompt_operator = {
   equals?: InputMaybe<Scalars['Boolean']['input']>;
@@ -25793,6 +29963,36 @@ export type UserSetting_preferredModel_operator = {
   not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
+export type UserSetting_pushNotifications__balance_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type UserSetting_pushNotifications__bills_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type UserSetting_pushNotifications__digest_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type UserSetting_pushNotifications__transactions_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type UserSetting_pushNotifications__weekly_operator = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  exists?: InputMaybe<Scalars['Boolean']['input']>;
+  not_equals?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 export type UserSetting_smsAutoConfirmMaxAmount_operator = {
   equals?: InputMaybe<Scalars['Float']['input']>;
   exists?: InputMaybe<Scalars['Boolean']['input']>;
@@ -25904,6 +30104,11 @@ export type UserSetting_where = {
   id?: InputMaybe<UserSetting_id_operator>;
   locale?: InputMaybe<UserSetting_locale_operator>;
   preferredModel?: InputMaybe<UserSetting_preferredModel_operator>;
+  pushNotifications__balance?: InputMaybe<UserSetting_pushNotifications__balance_operator>;
+  pushNotifications__bills?: InputMaybe<UserSetting_pushNotifications__bills_operator>;
+  pushNotifications__digest?: InputMaybe<UserSetting_pushNotifications__digest_operator>;
+  pushNotifications__transactions?: InputMaybe<UserSetting_pushNotifications__transactions_operator>;
+  pushNotifications__weekly?: InputMaybe<UserSetting_pushNotifications__weekly_operator>;
   smsAutoConfirm?: InputMaybe<UserSetting_smsAutoConfirm_operator>;
   smsAutoConfirmMaxAmount?: InputMaybe<UserSetting_smsAutoConfirmMaxAmount_operator>;
   smsReplyAction?: InputMaybe<UserSetting_smsReplyAction_operator>;
@@ -25927,6 +30132,11 @@ export type UserSetting_where_and = {
   id?: InputMaybe<UserSetting_id_operator>;
   locale?: InputMaybe<UserSetting_locale_operator>;
   preferredModel?: InputMaybe<UserSetting_preferredModel_operator>;
+  pushNotifications__balance?: InputMaybe<UserSetting_pushNotifications__balance_operator>;
+  pushNotifications__bills?: InputMaybe<UserSetting_pushNotifications__bills_operator>;
+  pushNotifications__digest?: InputMaybe<UserSetting_pushNotifications__digest_operator>;
+  pushNotifications__transactions?: InputMaybe<UserSetting_pushNotifications__transactions_operator>;
+  pushNotifications__weekly?: InputMaybe<UserSetting_pushNotifications__weekly_operator>;
   smsAutoConfirm?: InputMaybe<UserSetting_smsAutoConfirm_operator>;
   smsAutoConfirmMaxAmount?: InputMaybe<UserSetting_smsAutoConfirmMaxAmount_operator>;
   smsReplyAction?: InputMaybe<UserSetting_smsReplyAction_operator>;
@@ -25950,6 +30160,11 @@ export type UserSetting_where_or = {
   id?: InputMaybe<UserSetting_id_operator>;
   locale?: InputMaybe<UserSetting_locale_operator>;
   preferredModel?: InputMaybe<UserSetting_preferredModel_operator>;
+  pushNotifications__balance?: InputMaybe<UserSetting_pushNotifications__balance_operator>;
+  pushNotifications__bills?: InputMaybe<UserSetting_pushNotifications__bills_operator>;
+  pushNotifications__digest?: InputMaybe<UserSetting_pushNotifications__digest_operator>;
+  pushNotifications__transactions?: InputMaybe<UserSetting_pushNotifications__transactions_operator>;
+  pushNotifications__weekly?: InputMaybe<UserSetting_pushNotifications__weekly_operator>;
   smsAutoConfirm?: InputMaybe<UserSetting_smsAutoConfirm_operator>;
   smsAutoConfirmMaxAmount?: InputMaybe<UserSetting_smsAutoConfirmMaxAmount_operator>;
   smsReplyAction?: InputMaybe<UserSetting_smsReplyAction_operator>;
@@ -26010,6 +30225,7 @@ export type UserSettingsDocAccessFields = {
   hfApiKey?: Maybe<UserSettingsDocAccessFields_hfApiKey>;
   locale?: Maybe<UserSettingsDocAccessFields_locale>;
   preferredModel?: Maybe<UserSettingsDocAccessFields_preferredModel>;
+  pushNotifications?: Maybe<UserSettingsDocAccessFields_pushNotifications>;
   smsAutoConfirm?: Maybe<UserSettingsDocAccessFields_smsAutoConfirm>;
   smsAutoConfirmMaxAmount?: Maybe<UserSettingsDocAccessFields_smsAutoConfirmMaxAmount>;
   smsReplyAction?: Maybe<UserSettingsDocAccessFields_smsReplyAction>;
@@ -26299,6 +30515,184 @@ export type UserSettingsDocAccessFields_preferredModel_Update = {
   permission: Scalars['Boolean']['output'];
 };
 
+export type UserSettingsDocAccessFields_pushNotifications = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications';
+  create?: Maybe<UserSettingsDocAccessFields_pushNotifications_Create>;
+  delete?: Maybe<UserSettingsDocAccessFields_pushNotifications_Delete>;
+  fields?: Maybe<UserSettingsDocAccessFields_pushNotifications_Fields>;
+  read?: Maybe<UserSettingsDocAccessFields_pushNotifications_Read>;
+  update?: Maybe<UserSettingsDocAccessFields_pushNotifications_Update>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_Create = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_Delete = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_Fields = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_Fields';
+  balance?: Maybe<UserSettingsDocAccessFields_pushNotifications_balance>;
+  bills?: Maybe<UserSettingsDocAccessFields_pushNotifications_bills>;
+  digest?: Maybe<UserSettingsDocAccessFields_pushNotifications_digest>;
+  transactions?: Maybe<UserSettingsDocAccessFields_pushNotifications_transactions>;
+  weekly?: Maybe<UserSettingsDocAccessFields_pushNotifications_weekly>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_Read = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_Update = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_balance = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_balance';
+  create?: Maybe<UserSettingsDocAccessFields_pushNotifications_balance_Create>;
+  delete?: Maybe<UserSettingsDocAccessFields_pushNotifications_balance_Delete>;
+  read?: Maybe<UserSettingsDocAccessFields_pushNotifications_balance_Read>;
+  update?: Maybe<UserSettingsDocAccessFields_pushNotifications_balance_Update>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_balance_Create = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_balance_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_balance_Delete = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_balance_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_balance_Read = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_balance_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_balance_Update = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_balance_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_bills = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_bills';
+  create?: Maybe<UserSettingsDocAccessFields_pushNotifications_bills_Create>;
+  delete?: Maybe<UserSettingsDocAccessFields_pushNotifications_bills_Delete>;
+  read?: Maybe<UserSettingsDocAccessFields_pushNotifications_bills_Read>;
+  update?: Maybe<UserSettingsDocAccessFields_pushNotifications_bills_Update>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_bills_Create = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_bills_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_bills_Delete = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_bills_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_bills_Read = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_bills_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_bills_Update = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_bills_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_digest = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_digest';
+  create?: Maybe<UserSettingsDocAccessFields_pushNotifications_digest_Create>;
+  delete?: Maybe<UserSettingsDocAccessFields_pushNotifications_digest_Delete>;
+  read?: Maybe<UserSettingsDocAccessFields_pushNotifications_digest_Read>;
+  update?: Maybe<UserSettingsDocAccessFields_pushNotifications_digest_Update>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_digest_Create = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_digest_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_digest_Delete = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_digest_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_digest_Read = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_digest_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_digest_Update = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_digest_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_transactions = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_transactions';
+  create?: Maybe<UserSettingsDocAccessFields_pushNotifications_transactions_Create>;
+  delete?: Maybe<UserSettingsDocAccessFields_pushNotifications_transactions_Delete>;
+  read?: Maybe<UserSettingsDocAccessFields_pushNotifications_transactions_Read>;
+  update?: Maybe<UserSettingsDocAccessFields_pushNotifications_transactions_Update>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_transactions_Create = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_transactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_transactions_Delete = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_transactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_transactions_Read = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_transactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_transactions_Update = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_transactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_weekly = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_weekly';
+  create?: Maybe<UserSettingsDocAccessFields_pushNotifications_weekly_Create>;
+  delete?: Maybe<UserSettingsDocAccessFields_pushNotifications_weekly_Delete>;
+  read?: Maybe<UserSettingsDocAccessFields_pushNotifications_weekly_Read>;
+  update?: Maybe<UserSettingsDocAccessFields_pushNotifications_weekly_Update>;
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_weekly_Create = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_weekly_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_weekly_Delete = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_weekly_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_weekly_Read = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_weekly_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsDocAccessFields_pushNotifications_weekly_Update = {
+  __typename?: 'UserSettingsDocAccessFields_pushNotifications_weekly_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
 export type UserSettingsDocAccessFields_smsAutoConfirm = {
   __typename?: 'UserSettingsDocAccessFields_smsAutoConfirm';
   create?: Maybe<UserSettingsDocAccessFields_smsAutoConfirm_Create>;
@@ -26507,6 +30901,7 @@ export type UserSettingsFields = {
   hfApiKey?: Maybe<UserSettingsFields_hfApiKey>;
   locale?: Maybe<UserSettingsFields_locale>;
   preferredModel?: Maybe<UserSettingsFields_preferredModel>;
+  pushNotifications?: Maybe<UserSettingsFields_pushNotifications>;
   smsAutoConfirm?: Maybe<UserSettingsFields_smsAutoConfirm>;
   smsAutoConfirmMaxAmount?: Maybe<UserSettingsFields_smsAutoConfirmMaxAmount>;
   smsReplyAction?: Maybe<UserSettingsFields_smsReplyAction>;
@@ -26793,6 +31188,184 @@ export type UserSettingsFields_preferredModel_Read = {
 
 export type UserSettingsFields_preferredModel_Update = {
   __typename?: 'UserSettingsFields_preferredModel_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications = {
+  __typename?: 'UserSettingsFields_pushNotifications';
+  create?: Maybe<UserSettingsFields_pushNotifications_Create>;
+  delete?: Maybe<UserSettingsFields_pushNotifications_Delete>;
+  fields?: Maybe<UserSettingsFields_pushNotifications_Fields>;
+  read?: Maybe<UserSettingsFields_pushNotifications_Read>;
+  update?: Maybe<UserSettingsFields_pushNotifications_Update>;
+};
+
+export type UserSettingsFields_pushNotifications_Create = {
+  __typename?: 'UserSettingsFields_pushNotifications_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_Delete = {
+  __typename?: 'UserSettingsFields_pushNotifications_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_Fields = {
+  __typename?: 'UserSettingsFields_pushNotifications_Fields';
+  balance?: Maybe<UserSettingsFields_pushNotifications_balance>;
+  bills?: Maybe<UserSettingsFields_pushNotifications_bills>;
+  digest?: Maybe<UserSettingsFields_pushNotifications_digest>;
+  transactions?: Maybe<UserSettingsFields_pushNotifications_transactions>;
+  weekly?: Maybe<UserSettingsFields_pushNotifications_weekly>;
+};
+
+export type UserSettingsFields_pushNotifications_Read = {
+  __typename?: 'UserSettingsFields_pushNotifications_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_Update = {
+  __typename?: 'UserSettingsFields_pushNotifications_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_balance = {
+  __typename?: 'UserSettingsFields_pushNotifications_balance';
+  create?: Maybe<UserSettingsFields_pushNotifications_balance_Create>;
+  delete?: Maybe<UserSettingsFields_pushNotifications_balance_Delete>;
+  read?: Maybe<UserSettingsFields_pushNotifications_balance_Read>;
+  update?: Maybe<UserSettingsFields_pushNotifications_balance_Update>;
+};
+
+export type UserSettingsFields_pushNotifications_balance_Create = {
+  __typename?: 'UserSettingsFields_pushNotifications_balance_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_balance_Delete = {
+  __typename?: 'UserSettingsFields_pushNotifications_balance_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_balance_Read = {
+  __typename?: 'UserSettingsFields_pushNotifications_balance_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_balance_Update = {
+  __typename?: 'UserSettingsFields_pushNotifications_balance_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_bills = {
+  __typename?: 'UserSettingsFields_pushNotifications_bills';
+  create?: Maybe<UserSettingsFields_pushNotifications_bills_Create>;
+  delete?: Maybe<UserSettingsFields_pushNotifications_bills_Delete>;
+  read?: Maybe<UserSettingsFields_pushNotifications_bills_Read>;
+  update?: Maybe<UserSettingsFields_pushNotifications_bills_Update>;
+};
+
+export type UserSettingsFields_pushNotifications_bills_Create = {
+  __typename?: 'UserSettingsFields_pushNotifications_bills_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_bills_Delete = {
+  __typename?: 'UserSettingsFields_pushNotifications_bills_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_bills_Read = {
+  __typename?: 'UserSettingsFields_pushNotifications_bills_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_bills_Update = {
+  __typename?: 'UserSettingsFields_pushNotifications_bills_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_digest = {
+  __typename?: 'UserSettingsFields_pushNotifications_digest';
+  create?: Maybe<UserSettingsFields_pushNotifications_digest_Create>;
+  delete?: Maybe<UserSettingsFields_pushNotifications_digest_Delete>;
+  read?: Maybe<UserSettingsFields_pushNotifications_digest_Read>;
+  update?: Maybe<UserSettingsFields_pushNotifications_digest_Update>;
+};
+
+export type UserSettingsFields_pushNotifications_digest_Create = {
+  __typename?: 'UserSettingsFields_pushNotifications_digest_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_digest_Delete = {
+  __typename?: 'UserSettingsFields_pushNotifications_digest_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_digest_Read = {
+  __typename?: 'UserSettingsFields_pushNotifications_digest_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_digest_Update = {
+  __typename?: 'UserSettingsFields_pushNotifications_digest_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_transactions = {
+  __typename?: 'UserSettingsFields_pushNotifications_transactions';
+  create?: Maybe<UserSettingsFields_pushNotifications_transactions_Create>;
+  delete?: Maybe<UserSettingsFields_pushNotifications_transactions_Delete>;
+  read?: Maybe<UserSettingsFields_pushNotifications_transactions_Read>;
+  update?: Maybe<UserSettingsFields_pushNotifications_transactions_Update>;
+};
+
+export type UserSettingsFields_pushNotifications_transactions_Create = {
+  __typename?: 'UserSettingsFields_pushNotifications_transactions_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_transactions_Delete = {
+  __typename?: 'UserSettingsFields_pushNotifications_transactions_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_transactions_Read = {
+  __typename?: 'UserSettingsFields_pushNotifications_transactions_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_transactions_Update = {
+  __typename?: 'UserSettingsFields_pushNotifications_transactions_Update';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_weekly = {
+  __typename?: 'UserSettingsFields_pushNotifications_weekly';
+  create?: Maybe<UserSettingsFields_pushNotifications_weekly_Create>;
+  delete?: Maybe<UserSettingsFields_pushNotifications_weekly_Delete>;
+  read?: Maybe<UserSettingsFields_pushNotifications_weekly_Read>;
+  update?: Maybe<UserSettingsFields_pushNotifications_weekly_Update>;
+};
+
+export type UserSettingsFields_pushNotifications_weekly_Create = {
+  __typename?: 'UserSettingsFields_pushNotifications_weekly_Create';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_weekly_Delete = {
+  __typename?: 'UserSettingsFields_pushNotifications_weekly_Delete';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_weekly_Read = {
+  __typename?: 'UserSettingsFields_pushNotifications_weekly_Read';
+  permission: Scalars['Boolean']['output'];
+};
+
+export type UserSettingsFields_pushNotifications_weekly_Update = {
+  __typename?: 'UserSettingsFields_pushNotifications_weekly_Update';
   permission: Scalars['Boolean']['output'];
 };
 
@@ -28124,6 +32697,11 @@ export type countCategories = {
   totalDocs?: Maybe<Scalars['Int']['output']>;
 };
 
+export type countDuplicateDismissals = {
+  __typename?: 'countDuplicateDismissals';
+  totalDocs?: Maybe<Scalars['Int']['output']>;
+};
+
 export type countOauthAccounts = {
   __typename?: 'countOauthAccounts';
   totalDocs?: Maybe<Scalars['Int']['output']>;
@@ -28161,6 +32739,21 @@ export type countPayloadPreferences = {
 
 export type countPeople = {
   __typename?: 'countPeople';
+  totalDocs?: Maybe<Scalars['Int']['output']>;
+};
+
+export type countPushCampaigns = {
+  __typename?: 'countPushCampaigns';
+  totalDocs?: Maybe<Scalars['Int']['output']>;
+};
+
+export type countPushDevices = {
+  __typename?: 'countPushDevices';
+  totalDocs?: Maybe<Scalars['Int']['output']>;
+};
+
+export type countPushLogs = {
+  __typename?: 'countPushLogs';
   totalDocs?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -28202,6 +32795,24 @@ export type countUsers = {
 export type countallMedia = {
   __typename?: 'countallMedia';
   totalDocs?: Maybe<Scalars['Int']['output']>;
+};
+
+export type duplicate_dismissalsAccess = {
+  __typename?: 'duplicate_dismissalsAccess';
+  create?: Maybe<DuplicateDismissalsCreateAccess>;
+  delete?: Maybe<DuplicateDismissalsDeleteAccess>;
+  fields?: Maybe<DuplicateDismissalsFields>;
+  read?: Maybe<DuplicateDismissalsReadAccess>;
+  update?: Maybe<DuplicateDismissalsUpdateAccess>;
+};
+
+export type duplicate_dismissalsDocAccess = {
+  __typename?: 'duplicate_dismissalsDocAccess';
+  create?: Maybe<DuplicateDismissalsCreateDocAccess>;
+  delete?: Maybe<DuplicateDismissalsDeleteDocAccess>;
+  fields?: Maybe<DuplicateDismissalsDocAccessFields>;
+  read?: Maybe<DuplicateDismissalsReadDocAccess>;
+  update?: Maybe<DuplicateDismissalsUpdateDocAccess>;
 };
 
 export type mediaAccess = {
@@ -28419,6 +33030,22 @@ export type mutationCategoryUpdateInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   parent?: InputMaybe<Scalars['String']['input']>;
   type?: InputMaybe<CategoryUpdate_type_MutationInput>;
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationDuplicateDismissalInput = {
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  ids: Scalars['JSON']['input'];
+  kind: DuplicateDismissal_kind_MutationInput;
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationDuplicateDismissalUpdateInput = {
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  ids?: InputMaybe<Scalars['JSON']['input']>;
+  kind?: InputMaybe<DuplicateDismissalUpdate_kind_MutationInput>;
   updatedAt?: InputMaybe<Scalars['String']['input']>;
   user?: InputMaybe<Scalars['String']['input']>;
 };
@@ -28803,6 +33430,7 @@ export type mutationPersonInput = {
   lastTransactionAt?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   openShares?: InputMaybe<Scalars['JSON']['input']>;
+  openSince?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   totalSummary?: InputMaybe<Scalars['JSON']['input']>;
   totalTransactions?: InputMaybe<Scalars['Float']['input']>;
@@ -28821,11 +33449,108 @@ export type mutationPersonUpdateInput = {
   lastTransactionAt?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   openShares?: InputMaybe<Scalars['JSON']['input']>;
+  openSince?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   totalSummary?: InputMaybe<Scalars['JSON']['input']>;
   totalTransactions?: InputMaybe<Scalars['Float']['input']>;
   updatedAt?: InputMaybe<Scalars['String']['input']>;
   upiIds?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationPushCampaignInput = {
+  audience: PushCampaign_audience_MutationInput;
+  body: Scalars['String']['input'];
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  devices?: InputMaybe<Scalars['Float']['input']>;
+  failed?: InputMaybe<Scalars['Float']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  lastError?: InputMaybe<Scalars['String']['input']>;
+  opened?: InputMaybe<Scalars['Float']['input']>;
+  role?: InputMaybe<PushCampaign_role_MutationInput>;
+  scheduledAt?: InputMaybe<Scalars['String']['input']>;
+  sent?: InputMaybe<Scalars['Float']['input']>;
+  sentAt?: InputMaybe<Scalars['String']['input']>;
+  status: PushCampaign_status_MutationInput;
+  targetedUsers?: InputMaybe<Scalars['Float']['input']>;
+  title: Scalars['String']['input'];
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  url: Scalars['String']['input'];
+  users?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type mutationPushCampaignUpdateInput = {
+  audience?: InputMaybe<PushCampaignUpdate_audience_MutationInput>;
+  body?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  devices?: InputMaybe<Scalars['Float']['input']>;
+  failed?: InputMaybe<Scalars['Float']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  lastError?: InputMaybe<Scalars['String']['input']>;
+  opened?: InputMaybe<Scalars['Float']['input']>;
+  role?: InputMaybe<PushCampaignUpdate_role_MutationInput>;
+  scheduledAt?: InputMaybe<Scalars['String']['input']>;
+  sent?: InputMaybe<Scalars['Float']['input']>;
+  sentAt?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<PushCampaignUpdate_status_MutationInput>;
+  targetedUsers?: InputMaybe<Scalars['Float']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  users?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type mutationPushDeviceInput = {
+  appVersion?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  lastSeenAt?: InputMaybe<Scalars['String']['input']>;
+  platform?: InputMaybe<Scalars['String']['input']>;
+  token: Scalars['String']['input'];
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationPushDeviceUpdateInput = {
+  appVersion?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  lastSeenAt?: InputMaybe<Scalars['String']['input']>;
+  platform?: InputMaybe<Scalars['String']['input']>;
+  token?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationPushLogInput = {
+  campaign?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  devices?: InputMaybe<Scalars['Float']['input']>;
+  errorCodes?: InputMaybe<Scalars['String']['input']>;
+  failed?: InputMaybe<Scalars['Float']['input']>;
+  key?: InputMaybe<Scalars['String']['input']>;
+  kind: PushLog_kind_MutationInput;
+  openedAt?: InputMaybe<Scalars['String']['input']>;
+  sent?: InputMaybe<Scalars['Float']['input']>;
+  status?: InputMaybe<PushLog_status_MutationInput>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
+  user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationPushLogUpdateInput = {
+  campaign?: InputMaybe<Scalars['String']['input']>;
+  createdAt?: InputMaybe<Scalars['String']['input']>;
+  devices?: InputMaybe<Scalars['Float']['input']>;
+  errorCodes?: InputMaybe<Scalars['String']['input']>;
+  failed?: InputMaybe<Scalars['Float']['input']>;
+  key?: InputMaybe<Scalars['String']['input']>;
+  kind?: InputMaybe<PushLogUpdate_kind_MutationInput>;
+  openedAt?: InputMaybe<Scalars['String']['input']>;
+  sent?: InputMaybe<Scalars['Float']['input']>;
+  status?: InputMaybe<PushLogUpdate_status_MutationInput>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  updatedAt?: InputMaybe<Scalars['String']['input']>;
   user?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -29035,6 +33760,7 @@ export type mutationUserSettingInput = {
   hfApiKey?: InputMaybe<Scalars['String']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
   preferredModel?: InputMaybe<Scalars['String']['input']>;
+  pushNotifications?: InputMaybe<mutationUserSetting_PushNotificationsInput>;
   smsAutoConfirm?: InputMaybe<Scalars['Boolean']['input']>;
   smsAutoConfirmMaxAmount?: InputMaybe<Scalars['Float']['input']>;
   smsReplyAction?: InputMaybe<UserSetting_smsReplyAction_MutationInput>;
@@ -29055,6 +33781,7 @@ export type mutationUserSettingUpdateInput = {
   hfApiKey?: InputMaybe<Scalars['String']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
   preferredModel?: InputMaybe<Scalars['String']['input']>;
+  pushNotifications?: InputMaybe<mutationUserSettingUpdate_PushNotificationsInput>;
   smsAutoConfirm?: InputMaybe<Scalars['Boolean']['input']>;
   smsAutoConfirmMaxAmount?: InputMaybe<Scalars['Float']['input']>;
   smsReplyAction?: InputMaybe<UserSettingUpdate_smsReplyAction_MutationInput>;
@@ -29062,6 +33789,22 @@ export type mutationUserSettingUpdateInput = {
   timezone?: InputMaybe<Scalars['String']['input']>;
   updatedAt?: InputMaybe<Scalars['String']['input']>;
   user?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type mutationUserSettingUpdate_PushNotificationsInput = {
+  balance?: InputMaybe<Scalars['Boolean']['input']>;
+  bills?: InputMaybe<Scalars['Boolean']['input']>;
+  digest?: InputMaybe<Scalars['Boolean']['input']>;
+  transactions?: InputMaybe<Scalars['Boolean']['input']>;
+  weekly?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type mutationUserSetting_PushNotificationsInput = {
+  balance?: InputMaybe<Scalars['Boolean']['input']>;
+  bills?: InputMaybe<Scalars['Boolean']['input']>;
+  digest?: InputMaybe<Scalars['Boolean']['input']>;
+  transactions?: InputMaybe<Scalars['Boolean']['input']>;
+  weekly?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type mutationUserUpdateInput = {
@@ -29259,6 +34002,60 @@ export type peopleDocAccess = {
   fields?: Maybe<PeopleDocAccessFields>;
   read?: Maybe<PeopleReadDocAccess>;
   update?: Maybe<PeopleUpdateDocAccess>;
+};
+
+export type push_campaignsAccess = {
+  __typename?: 'push_campaignsAccess';
+  create?: Maybe<PushCampaignsCreateAccess>;
+  delete?: Maybe<PushCampaignsDeleteAccess>;
+  fields?: Maybe<PushCampaignsFields>;
+  read?: Maybe<PushCampaignsReadAccess>;
+  update?: Maybe<PushCampaignsUpdateAccess>;
+};
+
+export type push_campaignsDocAccess = {
+  __typename?: 'push_campaignsDocAccess';
+  create?: Maybe<PushCampaignsCreateDocAccess>;
+  delete?: Maybe<PushCampaignsDeleteDocAccess>;
+  fields?: Maybe<PushCampaignsDocAccessFields>;
+  read?: Maybe<PushCampaignsReadDocAccess>;
+  update?: Maybe<PushCampaignsUpdateDocAccess>;
+};
+
+export type push_devicesAccess = {
+  __typename?: 'push_devicesAccess';
+  create?: Maybe<PushDevicesCreateAccess>;
+  delete?: Maybe<PushDevicesDeleteAccess>;
+  fields?: Maybe<PushDevicesFields>;
+  read?: Maybe<PushDevicesReadAccess>;
+  update?: Maybe<PushDevicesUpdateAccess>;
+};
+
+export type push_devicesDocAccess = {
+  __typename?: 'push_devicesDocAccess';
+  create?: Maybe<PushDevicesCreateDocAccess>;
+  delete?: Maybe<PushDevicesDeleteDocAccess>;
+  fields?: Maybe<PushDevicesDocAccessFields>;
+  read?: Maybe<PushDevicesReadDocAccess>;
+  update?: Maybe<PushDevicesUpdateDocAccess>;
+};
+
+export type push_logAccess = {
+  __typename?: 'push_logAccess';
+  create?: Maybe<PushLogCreateAccess>;
+  delete?: Maybe<PushLogDeleteAccess>;
+  fields?: Maybe<PushLogFields>;
+  read?: Maybe<PushLogReadAccess>;
+  update?: Maybe<PushLogUpdateAccess>;
+};
+
+export type push_logDocAccess = {
+  __typename?: 'push_logDocAccess';
+  create?: Maybe<PushLogCreateDocAccess>;
+  delete?: Maybe<PushLogDeleteDocAccess>;
+  fields?: Maybe<PushLogDocAccessFields>;
+  read?: Maybe<PushLogReadDocAccess>;
+  update?: Maybe<PushLogUpdateDocAccess>;
 };
 
 export type remindersAccess = {
@@ -29539,7 +34336,7 @@ export type GetMonthlyPeopleQueryVariables = Exact<{
 }>;
 
 
-export type GetMonthlyPeopleQuery = { __typename?: 'Query', monthlyPeople?: { __typename?: 'MonthlyPeopleResult', data?: Array<{ __typename?: 'PersonActivity', id: string, name: string, balance: number, totalAmount: number, totalTransactionCount: number, expenseAmount: number, incomeAmount: number } | null> | null, meta: { __typename?: 'MonthlyPeopleMeta', month: number, year: number, monthName: string, totalExpenses: number, totalIncome: number } } | null };
+export type GetMonthlyPeopleQuery = { __typename?: 'Query', monthlyPeople?: { __typename?: 'MonthlyPeopleResult', data?: Array<{ __typename?: 'PersonActivity', id: string, name: string, balance: number, totalAmount: number, totalTransactionCount: number, expenseAmount: number, incomeAmount: number, openSince?: string | null } | null> | null, meta: { __typename?: 'MonthlyPeopleMeta', month: number, year: number, monthName: string, totalExpenses: number, totalIncome: number } } | null };
 
 export type GetWeeklyExpensesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -29698,7 +34495,7 @@ export type DeleteMcpApiKeyMutationVariables = Exact<{
 
 export type DeleteMcpApiKeyMutation = { __typename?: 'Mutation', deletePayloadMcpApiKey?: { __typename?: 'PayloadMcpApiKey', id: string } | null };
 
-export type PersonFieldsFragment = { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null };
+export type PersonFieldsFragment = { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, openSince?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null };
 
 export type GetPeopleQueryVariables = Exact<{
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -29707,21 +34504,21 @@ export type GetPeopleQueryVariables = Exact<{
 }>;
 
 
-export type GetPeopleQuery = { __typename?: 'Query', People?: { __typename?: 'People', totalDocs: number, page: number, totalPages: number, hasNextPage: boolean, hasPrevPage: boolean, docs: Array<{ __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }> } | null };
+export type GetPeopleQuery = { __typename?: 'Query', People?: { __typename?: 'People', totalDocs: number, page: number, totalPages: number, hasNextPage: boolean, hasPrevPage: boolean, docs: Array<{ __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, openSince?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null }> } | null };
 
 export type GetPersonQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetPersonQuery = { __typename?: 'Query', Person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null };
+export type GetPersonQuery = { __typename?: 'Query', Person?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, openSince?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null };
 
 export type CreatePersonMutationVariables = Exact<{
   data: mutationPersonInput;
 }>;
 
 
-export type CreatePersonMutation = { __typename?: 'Mutation', createPerson?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null };
+export type CreatePersonMutation = { __typename?: 'Mutation', createPerson?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, openSince?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null };
 
 export type UpdatePersonMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -29729,7 +34526,7 @@ export type UpdatePersonMutationVariables = Exact<{
 }>;
 
 
-export type UpdatePersonMutation = { __typename?: 'Mutation', updatePerson?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null };
+export type UpdatePersonMutation = { __typename?: 'Mutation', updatePerson?: { __typename?: 'Person', id: string, name: string, email?: any | null, phone?: string | null, upiIds?: string | null, description?: string | null, isActive?: boolean | null, balance?: number | null, totalTransactions?: number | null, lastTransactionAt?: any | null, openShares?: any | null, openSince?: any | null, createdAt?: any | null, updatedAt?: any | null, avatar?: { __typename?: 'Media', id: string, url?: string | null, thumbnailURL?: string | null } | null } | null };
 
 export type DeletePersonMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -29827,7 +34624,7 @@ export type ConfirmCapturedSmsMutationVariables = Exact<{
 }>;
 
 
-export type ConfirmCapturedSmsMutation = { __typename?: 'Mutation', confirmCapturedSms?: { __typename?: 'ConfirmSmsResult', transaction: string, linked?: string | null } | null };
+export type ConfirmCapturedSmsMutation = { __typename?: 'Mutation', confirmCapturedSms?: { __typename?: 'ConfirmSmsResult', transaction: string, linked?: string | null, repaid?: Array<string> | null } | null };
 
 export type DismissCapturedSmsMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -30097,7 +34894,7 @@ export const AuthUserFieldsFragmentDoc = {"kind":"Document","definitions":[{"kin
 export const AppSettingsAiFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"AppSettingsAiFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AppSetting"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ai"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"enabled"}},{"kind":"Field","name":{"kind":"Name","value":"allowUserApiKey"}},{"kind":"Field","name":{"kind":"Name","value":"defaultModel"}},{"kind":"Field","name":{"kind":"Name","value":"models"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"provider"}},{"kind":"Field","name":{"kind":"Name","value":"enabled"}},{"kind":"Field","name":{"kind":"Name","value":"contextWindow"}}]}}]}}]}}]} as unknown as DocumentNode<AppSettingsAiFieldsFragment, unknown>;
 export const CategoryFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CategoryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Category"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}},{"kind":"Field","name":{"kind":"Name","value":"bgColor"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parent"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}},{"kind":"Field","name":{"kind":"Name","value":"bgColor"}},{"kind":"Field","name":{"kind":"Name","value":"description"}}]}}]}}]} as unknown as DocumentNode<CategoryFieldsFragment, unknown>;
 export const McpApiKeyFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"McpApiKeyFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PayloadMcpApiKey"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"label"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"enableAPIKey"}},{"kind":"Field","name":{"kind":"Name","value":"apiKey"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"accounts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"people"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"categories"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"transactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"transactionLinks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"reminders"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"userSettings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"update"}}]}},{"kind":"Field","name":{"kind":"Name","value":"payload_mcp_tool"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getDashboardSummary"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyCategories"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyTags"}},{"kind":"Field","name":{"kind":"Name","value":"getCurrentUser"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyPeople"}}]}},{"kind":"Field","name":{"kind":"Name","value":"payload_mcp_resource"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"currencies"}},{"kind":"Field","name":{"kind":"Name","value":"currency"}},{"kind":"Field","name":{"kind":"Name","value":"timezones"}},{"kind":"Field","name":{"kind":"Name","value":"timezone"}}]}}]}}]} as unknown as DocumentNode<McpApiKeyFieldsFragment, unknown>;
-export const PersonFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<PersonFieldsFragment, unknown>;
+export const PersonFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"openSince"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<PersonFieldsFragment, unknown>;
 export const ReminderFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"ReminderFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Reminder"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"isRecurring"}},{"kind":"Field","name":{"kind":"Name","value":"recurrencePeriod"}},{"kind":"Field","name":{"kind":"Name","value":"recurrenceType"}},{"kind":"Field","name":{"kind":"Name","value":"lastTriggeredAt"}},{"kind":"Field","name":{"kind":"Name","value":"nextDueDate"}},{"kind":"Field","name":{"kind":"Name","value":"archived"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"category"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}}]}},{"kind":"Field","name":{"kind":"Name","value":"account"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}}]}},{"kind":"Field","name":{"kind":"Name","value":"member"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}}]}},{"kind":"Field","name":{"kind":"Name","value":"completedDates"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"date"}}]}}]}}]} as unknown as DocumentNode<ReminderFieldsFragment, unknown>;
 export const CapturedSmsFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CapturedSmsFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"CapturedSms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"sender"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"receivedAt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"parsed"}},{"kind":"Field","name":{"kind":"Name","value":"suggestion"}},{"kind":"Field","name":{"kind":"Name","value":"account"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<CapturedSmsFieldsFragment, unknown>;
 export const TagFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"TagFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Tag"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}},{"kind":"Field","name":{"kind":"Name","value":"bgColor"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<TagFieldsFragment, unknown>;
@@ -30122,7 +34919,7 @@ export const PredictCategoryDocument = {"kind":"Document","definitions":[{"kind"
 export const GetDashboardSummaryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetDashboardSummary"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dashboardSummary"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"totalBalance"}},{"kind":"Field","name":{"kind":"Name","value":"balanceChangePercent"}},{"kind":"Field","name":{"kind":"Name","value":"monthlyPulse"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"income"}},{"kind":"Field","name":{"kind":"Name","value":"expenses"}},{"kind":"Field","name":{"kind":"Name","value":"surplus"}},{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"year"}},{"kind":"Field","name":{"kind":"Name","value":"monthName"}}]}}]}}]}}]} as unknown as DocumentNode<GetDashboardSummaryQuery, GetDashboardSummaryQueryVariables>;
 export const GetMonthlyCategoriesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMonthlyCategories"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"month"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"year"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"monthlyCategories"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"month"},"value":{"kind":"Variable","name":{"kind":"Name","value":"month"}}},{"kind":"Argument","name":{"kind":"Name","value":"year"},"value":{"kind":"Variable","name":{"kind":"Name","value":"year"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}},{"kind":"Field","name":{"kind":"Name","value":"transactionCount"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}},{"kind":"Field","name":{"kind":"Name","value":"bgColor"}},{"kind":"Field","name":{"kind":"Name","value":"isParent"}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}}]}},{"kind":"Field","name":{"kind":"Name","value":"meta"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"year"}},{"kind":"Field","name":{"kind":"Name","value":"monthName"}},{"kind":"Field","name":{"kind":"Name","value":"totalExpenses"}}]}}]}}]}}]} as unknown as DocumentNode<GetMonthlyCategoriesQuery, GetMonthlyCategoriesQueryVariables>;
 export const GetMonthlyTagsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMonthlyTags"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"month"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"year"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"monthlyTags"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"month"},"value":{"kind":"Variable","name":{"kind":"Name","value":"month"}}},{"kind":"Argument","name":{"kind":"Name","value":"year"},"value":{"kind":"Variable","name":{"kind":"Name","value":"year"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"totalAmount"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactionCount"}},{"kind":"Field","name":{"kind":"Name","value":"expenseAmount"}},{"kind":"Field","name":{"kind":"Name","value":"incomeAmount"}},{"kind":"Field","name":{"kind":"Name","value":"icon"}},{"kind":"Field","name":{"kind":"Name","value":"color"}},{"kind":"Field","name":{"kind":"Name","value":"bgColor"}}]}},{"kind":"Field","name":{"kind":"Name","value":"meta"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"year"}},{"kind":"Field","name":{"kind":"Name","value":"monthName"}},{"kind":"Field","name":{"kind":"Name","value":"totalExpenses"}},{"kind":"Field","name":{"kind":"Name","value":"totalIncome"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransfers"}}]}}]}}]}}]} as unknown as DocumentNode<GetMonthlyTagsQuery, GetMonthlyTagsQueryVariables>;
-export const GetMonthlyPeopleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMonthlyPeople"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"month"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"year"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"monthlyPeople"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"month"},"value":{"kind":"Variable","name":{"kind":"Name","value":"month"}}},{"kind":"Argument","name":{"kind":"Name","value":"year"},"value":{"kind":"Variable","name":{"kind":"Name","value":"year"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalAmount"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactionCount"}},{"kind":"Field","name":{"kind":"Name","value":"expenseAmount"}},{"kind":"Field","name":{"kind":"Name","value":"incomeAmount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"meta"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"year"}},{"kind":"Field","name":{"kind":"Name","value":"monthName"}},{"kind":"Field","name":{"kind":"Name","value":"totalExpenses"}},{"kind":"Field","name":{"kind":"Name","value":"totalIncome"}}]}}]}}]}}]} as unknown as DocumentNode<GetMonthlyPeopleQuery, GetMonthlyPeopleQueryVariables>;
+export const GetMonthlyPeopleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMonthlyPeople"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"month"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"year"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"monthlyPeople"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"month"},"value":{"kind":"Variable","name":{"kind":"Name","value":"month"}}},{"kind":"Argument","name":{"kind":"Name","value":"year"},"value":{"kind":"Variable","name":{"kind":"Name","value":"year"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalAmount"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactionCount"}},{"kind":"Field","name":{"kind":"Name","value":"expenseAmount"}},{"kind":"Field","name":{"kind":"Name","value":"incomeAmount"}},{"kind":"Field","name":{"kind":"Name","value":"openSince"}}]}},{"kind":"Field","name":{"kind":"Name","value":"meta"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"year"}},{"kind":"Field","name":{"kind":"Name","value":"monthName"}},{"kind":"Field","name":{"kind":"Name","value":"totalExpenses"}},{"kind":"Field","name":{"kind":"Name","value":"totalIncome"}}]}}]}}]}}]} as unknown as DocumentNode<GetMonthlyPeopleQuery, GetMonthlyPeopleQueryVariables>;
 export const GetWeeklyExpensesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetWeeklyExpenses"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"weeklyExpenses"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"days"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sun"}},{"kind":"Field","name":{"kind":"Name","value":"mon"}},{"kind":"Field","name":{"kind":"Name","value":"tue"}},{"kind":"Field","name":{"kind":"Name","value":"wed"}},{"kind":"Field","name":{"kind":"Name","value":"thu"}},{"kind":"Field","name":{"kind":"Name","value":"fri"}},{"kind":"Field","name":{"kind":"Name","value":"sat"}}]}},{"kind":"Field","name":{"kind":"Name","value":"dailyData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"day"}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}},{"kind":"Field","name":{"kind":"Name","value":"timezone"}}]}}]}}]} as unknown as DocumentNode<GetWeeklyExpensesQuery, GetWeeklyExpensesQueryVariables>;
 export const GetMonthlyCalendarDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMonthlyCalendar"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"month"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"year"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"monthlyCalendar"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"month"},"value":{"kind":"Variable","name":{"kind":"Name","value":"month"}}},{"kind":"Argument","name":{"kind":"Name","value":"year"},"value":{"kind":"Variable","name":{"kind":"Name","value":"year"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"income"}},{"kind":"Field","name":{"kind":"Name","value":"expenses"}},{"kind":"Field","name":{"kind":"Name","value":"transfers"}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"transactionCount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"meta"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"year"}},{"kind":"Field","name":{"kind":"Name","value":"monthName"}},{"kind":"Field","name":{"kind":"Name","value":"timezone"}},{"kind":"Field","name":{"kind":"Name","value":"totalIncome"}},{"kind":"Field","name":{"kind":"Name","value":"totalExpenses"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransfers"}},{"kind":"Field","name":{"kind":"Name","value":"balance"}}]}}]}}]}}]} as unknown as DocumentNode<GetMonthlyCalendarQuery, GetMonthlyCalendarQueryVariables>;
 export const YearWrapDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"YearWrap"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"year"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"yearWrap"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"year"},"value":{"kind":"Variable","name":{"kind":"Name","value":"year"}}}]}]}}]} as unknown as DocumentNode<YearWrapQuery, YearWrapQueryVariables>;
@@ -30145,10 +34942,10 @@ export const GetMcpApiKeysDocument = {"kind":"Document","definitions":[{"kind":"
 export const CreateMcpApiKeyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateMcpApiKey"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"mutationPayloadMcpApiKeyInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPayloadMcpApiKey"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"McpApiKeyFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"McpApiKeyFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PayloadMcpApiKey"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"label"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"enableAPIKey"}},{"kind":"Field","name":{"kind":"Name","value":"apiKey"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"accounts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"people"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"categories"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"transactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"transactionLinks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"reminders"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"userSettings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"update"}}]}},{"kind":"Field","name":{"kind":"Name","value":"payload_mcp_tool"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getDashboardSummary"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyCategories"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyTags"}},{"kind":"Field","name":{"kind":"Name","value":"getCurrentUser"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyPeople"}}]}},{"kind":"Field","name":{"kind":"Name","value":"payload_mcp_resource"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"currencies"}},{"kind":"Field","name":{"kind":"Name","value":"currency"}},{"kind":"Field","name":{"kind":"Name","value":"timezones"}},{"kind":"Field","name":{"kind":"Name","value":"timezone"}}]}}]}}]} as unknown as DocumentNode<CreateMcpApiKeyMutation, CreateMcpApiKeyMutationVariables>;
 export const UpdateMcpApiKeyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateMcpApiKey"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"mutationPayloadMcpApiKeyUpdateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updatePayloadMcpApiKey"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"McpApiKeyFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"McpApiKeyFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PayloadMcpApiKey"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"label"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"enableAPIKey"}},{"kind":"Field","name":{"kind":"Name","value":"apiKey"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}},{"kind":"Field","name":{"kind":"Name","value":"accounts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"people"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"categories"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"tags"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"transactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"transactionLinks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"reminders"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"create"}},{"kind":"Field","name":{"kind":"Name","value":"update"}},{"kind":"Field","name":{"kind":"Name","value":"delete"}}]}},{"kind":"Field","name":{"kind":"Name","value":"userSettings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"find"}},{"kind":"Field","name":{"kind":"Name","value":"update"}}]}},{"kind":"Field","name":{"kind":"Name","value":"payload_mcp_tool"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getDashboardSummary"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyCategories"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyTags"}},{"kind":"Field","name":{"kind":"Name","value":"getCurrentUser"}},{"kind":"Field","name":{"kind":"Name","value":"getMonthlyPeople"}}]}},{"kind":"Field","name":{"kind":"Name","value":"payload_mcp_resource"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"currencies"}},{"kind":"Field","name":{"kind":"Name","value":"currency"}},{"kind":"Field","name":{"kind":"Name","value":"timezones"}},{"kind":"Field","name":{"kind":"Name","value":"timezone"}}]}}]}}]} as unknown as DocumentNode<UpdateMcpApiKeyMutation, UpdateMcpApiKeyMutationVariables>;
 export const DeleteMcpApiKeyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteMcpApiKey"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deletePayloadMcpApiKey"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeleteMcpApiKeyMutation, DeleteMcpApiKeyMutationVariables>;
-export const GetPeopleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPeople"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"limit"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sort"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"People"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"Variable","name":{"kind":"Name","value":"limit"}}},{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sort"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"docs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"totalDocs"}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}},{"kind":"Field","name":{"kind":"Name","value":"hasPrevPage"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<GetPeopleQuery, GetPeopleQueryVariables>;
-export const GetPersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"Person"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<GetPersonQuery, GetPersonQueryVariables>;
-export const CreatePersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreatePerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"mutationPersonInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPerson"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<CreatePersonMutation, CreatePersonMutationVariables>;
-export const UpdatePersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdatePerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"mutationPersonUpdateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updatePerson"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<UpdatePersonMutation, UpdatePersonMutationVariables>;
+export const GetPeopleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPeople"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"limit"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"sort"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"People"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"Variable","name":{"kind":"Name","value":"limit"}}},{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"Variable","name":{"kind":"Name","value":"sort"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"docs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"totalDocs"}},{"kind":"Field","name":{"kind":"Name","value":"page"}},{"kind":"Field","name":{"kind":"Name","value":"totalPages"}},{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}},{"kind":"Field","name":{"kind":"Name","value":"hasPrevPage"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"openSince"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<GetPeopleQuery, GetPeopleQueryVariables>;
+export const GetPersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"Person"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"openSince"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<GetPersonQuery, GetPersonQueryVariables>;
+export const CreatePersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreatePerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"mutationPersonInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPerson"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"openSince"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<CreatePersonMutation, CreatePersonMutationVariables>;
+export const UpdatePersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdatePerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"mutationPersonUpdateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updatePerson"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PersonFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PersonFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Person"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"upiIds"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"isActive"}},{"kind":"Field","name":{"kind":"Name","value":"avatar"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"thumbnailURL"}}]}},{"kind":"Field","name":{"kind":"Name","value":"balance"}},{"kind":"Field","name":{"kind":"Name","value":"totalTransactions"}},{"kind":"Field","name":{"kind":"Name","value":"lastTransactionAt"}},{"kind":"Field","name":{"kind":"Name","value":"openShares"}},{"kind":"Field","name":{"kind":"Name","value":"openSince"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<UpdatePersonMutation, UpdatePersonMutationVariables>;
 export const DeletePersonDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeletePerson"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deletePerson"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeletePersonMutation, DeletePersonMutationVariables>;
 export const PersonStatementDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"PersonStatement"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"person"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"from"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"to"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"personStatement"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"person"},"value":{"kind":"Variable","name":{"kind":"Name","value":"person"}}},{"kind":"Argument","name":{"kind":"Name","value":"from"},"value":{"kind":"Variable","name":{"kind":"Name","value":"from"}}},{"kind":"Argument","name":{"kind":"Name","value":"to"},"value":{"kind":"Variable","name":{"kind":"Name","value":"to"}}}]}]}}]} as unknown as DocumentNode<PersonStatementQuery, PersonStatementQueryVariables>;
 export const GetRecurringOverviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRecurringOverview"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"recurringOverview"}}]}}]} as unknown as DocumentNode<GetRecurringOverviewQuery, GetRecurringOverviewQueryVariables>;
@@ -30161,7 +34958,7 @@ export const SearchSummaryDocument = {"kind":"Document","definitions":[{"kind":"
 export const InsightsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Insights"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"insights"}}]}}]} as unknown as DocumentNode<InsightsQuery, InsightsQueryVariables>;
 export const GetPendingSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPendingSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"limit"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"CapturedSmsList"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"status"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"equals"},"value":{"kind":"EnumValue","value":"pending"}}]}}]}},{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"StringValue","value":"-receivedAt","block":false}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"Variable","name":{"kind":"Name","value":"limit"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"docs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"CapturedSmsFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"totalDocs"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CapturedSmsFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"CapturedSms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"sender"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"receivedAt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"parsed"}},{"kind":"Field","name":{"kind":"Name","value":"suggestion"}},{"kind":"Field","name":{"kind":"Name","value":"account"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetPendingSmsQuery, GetPendingSmsQueryVariables>;
 export const GetCapturedSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetCapturedSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"CapturedSms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"CapturedSmsFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CapturedSmsFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"CapturedSms"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"sender"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"receivedAt"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"parsed"}},{"kind":"Field","name":{"kind":"Name","value":"suggestion"}},{"kind":"Field","name":{"kind":"Name","value":"account"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetCapturedSmsQuery, GetCapturedSmsQueryVariables>;
-export const ConfirmCapturedSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ConfirmCapturedSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"overrides"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"SmsConfirmOverrides"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"confirmCapturedSms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"overrides"},"value":{"kind":"Variable","name":{"kind":"Name","value":"overrides"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"transaction"}},{"kind":"Field","name":{"kind":"Name","value":"linked"}}]}}]}}]} as unknown as DocumentNode<ConfirmCapturedSmsMutation, ConfirmCapturedSmsMutationVariables>;
+export const ConfirmCapturedSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ConfirmCapturedSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"overrides"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"SmsConfirmOverrides"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"confirmCapturedSms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"overrides"},"value":{"kind":"Variable","name":{"kind":"Name","value":"overrides"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"transaction"}},{"kind":"Field","name":{"kind":"Name","value":"linked"}},{"kind":"Field","name":{"kind":"Name","value":"repaid"}}]}}]}}]} as unknown as DocumentNode<ConfirmCapturedSmsMutation, ConfirmCapturedSmsMutationVariables>;
 export const DismissCapturedSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DismissCapturedSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dismissCapturedSms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}]}}]} as unknown as DocumentNode<DismissCapturedSmsMutation, DismissCapturedSmsMutationVariables>;
 export const GetAutoConfirmedSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAutoConfirmedSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"since"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DateTime"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"CapturedSmsList"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"autoConfirmed"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"equals"},"value":{"kind":"BooleanValue","value":true}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"receivedAt"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"greater_than_equal"},"value":{"kind":"Variable","name":{"kind":"Name","value":"since"}}}]}}]}},{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"StringValue","value":"-receivedAt","block":false}},{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"20"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"docs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"receivedAt"}},{"kind":"Field","name":{"kind":"Name","value":"parsed"}},{"kind":"Field","name":{"kind":"Name","value":"transaction"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}},{"kind":"Field","name":{"kind":"Name","value":"type"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetAutoConfirmedSmsQuery, GetAutoConfirmedSmsQueryVariables>;
 export const UndoAutoConfirmedSmsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UndoAutoConfirmedSms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"undoAutoConfirmedSms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}]}}]} as unknown as DocumentNode<UndoAutoConfirmedSmsMutation, UndoAutoConfirmedSmsMutationVariables>;

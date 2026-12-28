@@ -52,3 +52,36 @@ export function createRegistrationGate<T>(fallback: T) {
     },
   };
 }
+
+/**
+ * Query parameter on a push notification's tap target carrying the server's push-log id
+ * (PikaPush.OPEN_PARAM in Kotlin; keep both in step).
+ */
+export const OPEN_PARAM = "pikaPush";
+const LOG_ID = /^[0-9A-Fa-f-]{36}$/;
+
+/**
+ * Splits a tapped push's push-log id off an incoming link: "pika://sms?pikaPush=<id>" →
+ * { path: "pika://sms", logId: "<id>" }. Other query parameters and a hash stay; a link
+ * without the parameter (or with a malformed id) comes back with logId null.
+ */
+export function splitOpenTag(path: string): { path: string; logId: string | null } {
+  const q = path.indexOf("?");
+  if (q < 0) return { path, logId: null };
+  const hashAt = path.indexOf("#", q);
+  const query = path.slice(q + 1, hashAt < 0 ? undefined : hashAt);
+  const hash = hashAt < 0 ? "" : path.slice(hashAt);
+  let logId: string | null = null;
+  let found = false;
+  const kept = query.split("&").filter((part) => {
+    const eq = part.indexOf("=");
+    const key = eq < 0 ? part : part.slice(0, eq);
+    if (key !== OPEN_PARAM) return part.length > 0;
+    found = true;
+    const value = eq < 0 ? "" : part.slice(eq + 1);
+    if (LOG_ID.test(value)) logId = value;
+    return false;
+  });
+  if (!found) return { path, logId: null };
+  return { path: path.slice(0, q) + (kept.length ? `?${kept.join("&")}` : "") + hash, logId };
+}

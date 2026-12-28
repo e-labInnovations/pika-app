@@ -18,6 +18,11 @@ export type SmsStatus = {
   lastReceivedAt: number;
   /** When the server last accepted an upload; 0 = never. */
   lastUploadAt: number;
+  /**
+   * When the server's silent wake-up push (no bank SMS uploaded for a day) last ran the
+   * inbox catch-up; 0 = never. Missing on builds from before it.
+   */
+  lastServerWakeAt?: number;
   /** Pika is left out of battery optimization, so the receiver isn't stopped. */
   batteryUnrestricted: boolean;
   canReceive: boolean;
