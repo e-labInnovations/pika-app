@@ -103,6 +103,14 @@ const SECTIONS: SettingSection[] = [
         },
       ]
     : []),
+  {
+    id: "cleanup",
+    title: "Clean up",
+    icon: "brush-cleaning",
+    description: "Duplicates and categories to merge",
+    color: "#14b8a6",
+    onPress: () => router.push("/settings/cleanup"),
+  },
 ];
 
 function chunk<T>(arr: T[], size: number): T[][] {

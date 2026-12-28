@@ -14,6 +14,9 @@ export default function SettingsLayout() {
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
       <Stack.Screen name="statement" options={{ title: "Import statement" }} />
       <Stack.Screen name="budgets" options={{ title: "Budgets" }} />
+      <Stack.Screen name="cleanup" options={{ title: "Clean up" }} />
+      <Stack.Screen name="duplicates" options={{ title: "Duplicates" }} />
+      <Stack.Screen name="category-cleanup" options={{ title: "Category clean up" }} />
 
       {/* Accounts */}
       <Stack.Screen name="accounts" options={{ title: "Accounts" }} />
