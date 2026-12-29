@@ -48,6 +48,14 @@ export function HomeHeader({ topPad }: Props) {
       <TouchableOpacity
         className="w-10 h-10 rounded-full items-center justify-center bg-surface-mid"
         activeOpacity={0.75}
+        onPress={() => router.push("/analytics/insights")}
+        accessibilityLabel="Open insights board"
+      >
+        <Ionicons name="stats-chart-outline" size={19} color={C.primaryBright} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        className="w-10 h-10 rounded-full items-center justify-center bg-surface-mid"
+        activeOpacity={0.75}
         onPress={() => router.push({ pathname: "/transactions", params: { focusSearch: "1" } })}
         accessibilityLabel="Search transactions"
       >

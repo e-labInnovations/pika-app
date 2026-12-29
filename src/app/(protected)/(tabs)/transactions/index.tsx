@@ -835,7 +835,7 @@ export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const topPad = insets.top || (Platform.OS === "ios" ? 44 : 24);
 
-  const { personId, accountId, dateFrom, dateTo, categoryId, tagId, q, focusSearch } =
+  const { personId, accountId, dateFrom, dateTo, categoryId, tagId, q, focusSearch, drill } =
     useLocalSearchParams<{
       personId?: string;
       accountId?: string;
@@ -847,11 +847,33 @@ export default function HistoryScreen() {
       q?: string;
       /** "1": open with the search box focused (Home's search button). */
       focusSearch?: string;
+      /**
+       * A drill-down (e.g. from Insights): a fresh id per tap. The given params replace every
+       * filter and the search instead of adding to what this mounted tab had before.
+       */
+      drill?: string;
     }>();
+  const appliedDrill = useRef<string | undefined>(undefined);
 
   // Pre-apply filters when navigated from person/account/calendar/category/tag pages
   useFocusEffect(
     useCallback(() => {
+      if (drill) {
+        // Apply each drill once; coming back to the tab later keeps the user's own changes.
+        if (drill === appliedDrill.current) return;
+        appliedDrill.current = drill;
+        setFilter({
+          ...DEFAULT_FILTER,
+          ...(personId ? { people: [personId] } : {}),
+          ...(accountId ? { accounts: [accountId] } : {}),
+          ...(dateFrom && dateTo ? { dateFrom, dateTo } : {}),
+          ...(categoryId ? { categories: categoryId.split(",") } : {}),
+          ...(tagId ? { tags: [tagId] } : {}),
+        });
+        setSearch(q ?? "");
+        setShowSearch(!!q);
+        return;
+      }
       if (personId) setFilter((f) => ({ ...f, people: [personId] }));
       if (accountId) setFilter((f) => ({ ...f, accounts: [accountId] }));
       if (dateFrom && dateTo)
@@ -864,7 +886,7 @@ export default function HistoryScreen() {
         setShowSearch(true);
       }
       if (focusSearch === "1") setShowSearch(true);
-    }, [personId, accountId, dateFrom, dateTo, categoryId, tagId, q, focusSearch]),
+    }, [personId, accountId, dateFrom, dateTo, categoryId, tagId, q, focusSearch, drill]),
   );
 
   // ── UI state
