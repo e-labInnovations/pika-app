@@ -34,3 +34,16 @@ export function useFormatMoney() {
   return (amount: number | null | undefined, currency?: string | null) =>
     formatMoney(amount, currency ?? userCurrency);
 }
+
+/** Like useFormatMoney, without the paise/cents: "₹62,623" (for compact tiles). */
+export function useFormatMoneyWhole() {
+  const { settings } = useAuth();
+  const currency = settings?.currency ?? "USD";
+  return (amount: number | null | undefined) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(Math.round(amount ?? 0));
+}

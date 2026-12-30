@@ -76,7 +76,7 @@ export default function AddTransactionScreen() {
     setAiOpen(true);
   }, [pending]);
 
-  // Pick up AI-parsed data that the Home screen's AI Assistant parked in the
+  // Pick up AI-parsed data that the AI Assistant (Add sheet) or a Home action parked in the
   // bridge before navigating here (the "Review" flow). Apply as prefill then
   // clear so a subsequent navigation to /add starts fresh.
   useEffect(() => {

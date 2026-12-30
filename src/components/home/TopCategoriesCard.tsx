@@ -217,7 +217,7 @@ export function CategoryDetailContent({
     onClose();
     router.push({
       pathname: "/transactions",
-      params: { categoryId: categoryIds.join(","), dateFrom, dateTo },
+      params: { categoryId: categoryIds.join(","), dateFrom, dateTo, drill: String(Date.now()) },
     });
   };
 
@@ -535,7 +535,7 @@ export function TopCategoriesCard() {
             onPress={() =>
               router.push({
                 pathname: "/transactions",
-                params: { dateFrom, dateTo },
+                params: { dateFrom, dateTo, drill: String(Date.now()) },
               })
             }
             activeOpacity={0.8}

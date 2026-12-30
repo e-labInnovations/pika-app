@@ -45,10 +45,13 @@ export type InsightsBoard = {
   };
   /** Expense by top-level category, largest first. */
   categories: {
-    id: string;
+    /** null for transactions with no category. */
+    id: string | null;
     name: string;
     icon: string | null;
     color: string | null;
+    /** Tile colour; `color` is the icon drawn on it. Older servers omit it. */
+    bgColor?: string | null;
     amount: number;
     count: number;
     compareAmount: number | null;

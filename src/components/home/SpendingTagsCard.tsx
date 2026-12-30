@@ -221,7 +221,7 @@ export function TagDetailContent({
     onClose();
     router.push({
       pathname: "/transactions",
-      params: { tagId: tag.id, dateFrom, dateTo },
+      params: { tagId: tag.id, dateFrom, dateTo, drill: String(Date.now()) },
     });
   };
 
@@ -431,7 +431,7 @@ export function SpendingTagsCard() {
               onPress={() =>
                 router.push({
                   pathname: "/transactions",
-                  params: { dateFrom, dateTo },
+                  params: { dateFrom, dateTo, drill: String(Date.now()) },
                 })
               }
               activeOpacity={0.8}

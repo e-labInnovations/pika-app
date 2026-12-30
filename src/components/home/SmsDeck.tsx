@@ -179,13 +179,17 @@ export function SmsDeck() {
   return (
     <View className="gap-2">
       <View className="flex-row items-center">
-        <DynamicIcon name="message-square-text" size={15} color={C.primaryBright} />
-        <Text className="flex-1 ml-1.5 text-[14px] font-semibold text-on-surface">
-          Bank SMS · {remaining} to review
+        <Text className="flex-1 text-[16px] font-bold text-on-surface" accessibilityRole="header">
+          From bank SMS
         </Text>
-        <TouchableOpacity onPress={() => router.push("/sms")} hitSlop={8}>
+        <TouchableOpacity
+          onPress={() => router.push("/sms")}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel={`See all ${remaining} bank SMS to review`}
+        >
           <Text className="text-[13px] font-semibold" style={{ color: C.primary }}>
-            See all
+            All {remaining}
           </Text>
         </TouchableOpacity>
       </View>

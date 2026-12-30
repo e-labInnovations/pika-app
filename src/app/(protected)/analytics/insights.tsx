@@ -1,9 +1,12 @@
 /**
  * Insights board: a liveboard of KPIs and charts for a period (this month, last month, quarter,
  * year or custom), optionally compared with the previous period or the same one last year.
- * Everything comes from one server query (insightsBoard); tap a tile, bar, slice, row or day to
- * open the matching transactions in History.
+ * Most of it comes from one server query (insightsBoard); tap a tile, bar, slice, row or day to
+ * open the matching transactions in History. Sections moved here from Home keep their own
+ * queries: notes, this week and the month calendar are always about now; categories and tags
+ * are per calendar month and follow the period's month (arrows browse from there).
  */
+import { useApolloClient } from "@apollo/client/react";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -20,12 +23,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DynamicIcon } from "@/components/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { DatePicker } from "@/components/transaction/DateTimePicker";
-import { CHART_PALETTE, InsightCard, Legend } from "@/components/insights/InsightCard";
+import { InsightCard, Legend } from "@/components/insights/InsightCard";
+import { categoryAccent, categoryTile } from "@/lib/categoryColor";
 import { KpiTile } from "@/components/insights/KpiTile";
 import { PaceChart } from "@/components/insights/PaceChart";
 import { GroupedBars } from "@/components/insights/GroupedBars";
 import { Donut } from "@/components/insights/Donut";
 import { CalendarHeatmap, HourHeatmap, StackedBar } from "@/components/insights/Heatmaps";
+import { MonthNotes } from "@/components/insights/MonthNotes";
+import { ThisWeek } from "@/components/insights/ThisWeek";
+import { MonthCategories } from "@/components/insights/MonthCategories";
+import { MonthTags } from "@/components/insights/MonthTags";
+import { MonthlyCalendarCard } from "@/components/home/MonthlyCalendarCard";
 import {
   COMPARE_MODES,
   MAX_RANGE_DAYS,
@@ -106,10 +115,17 @@ export default function InsightsScreen() {
     return (id: string) => [id, ...(kids[id] ?? [])].join(",");
   }, [allCategories]);
 
+  const apollo = useApolloClient();
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await refetch();
+      await Promise.all([
+        refetch(),
+        // the sections with their own queries (notes, week, calendar, categories, tags)
+        apollo.refetchQueries({
+          include: ["Insights", "GetWeeklyExpenses", "GetMonthlyCalendar", "GetMonthlyCategories", "GetMonthlyTags"],
+        }),
+      ]);
     } catch {
       // the error state shows it
     } finally {
@@ -256,15 +272,27 @@ function Board({
   const ck = board.compareKpis;
   const empty = k.count === 0 && board.months.every((m) => m.count === 0);
 
+  // Always about now, whatever the period: notes, this week, the month calendar.
+  const current = (
+    <>
+      <MonthNotes />
+      <ThisWeek fmt={fmt} />
+      <MonthlyCalendarCard variant="insights" />
+    </>
+  );
+
   if (empty) {
     return (
-      <View className="py-16 items-center gap-2">
-        <DynamicIcon name="chart-column" size={40} color={C.outlineVariant} />
-        <Text className="text-[15px] font-bold text-on-surface">Nothing here yet</Text>
-        <Text className="text-[13px] text-on-surface-variant text-center px-8">
-          No transactions in {rangeLabel(range)}. Try another period.
-        </Text>
-      </View>
+      <>
+        <View className="py-16 items-center gap-2">
+          <DynamicIcon name="chart-column" size={40} color={C.outlineVariant} />
+          <Text className="text-[15px] font-bold text-on-surface">Nothing here yet</Text>
+          <Text className="text-[13px] text-on-surface-variant text-center px-8">
+            No transactions in {rangeLabel(range)}. Try another period.
+          </Text>
+        </View>
+        {current}
+      </>
     );
   }
 
@@ -299,6 +327,8 @@ function Board({
           {fmt(k.moved)} moved between your own accounts (not counted as spend).
         </Text>
       ) : null}
+
+      {current}
 
       {/* Month pace */}
       {board.pace ? (
@@ -409,10 +439,16 @@ function Board({
         />
       ) : null}
 
+      {/* All categories (per calendar month) */}
+      <MonthCategories range={range} fmt={fmt} />
+
       {/* Payees */}
       {board.payees.length > 0 || board.newPayees.length > 0 ? (
         <Payees board={board} fmt={fmt} periodParams={periodParams} />
       ) : null}
+
+      {/* Tags (per calendar month) */}
+      <MonthTags range={range} fmt={fmt} />
 
       {/* When you spend */}
       <InsightCard title="When you spend">
@@ -609,9 +645,8 @@ function WhereItWent({
 }) {
   const C = useColors();
   const { items, other } = topWithOther(categories, 6);
-  const colorOf = (c: { color: string | null }, i: number) => c.color ?? CHART_PALETTE[i % CHART_PALETTE.length];
   const segments = [
-    ...items.map((c, i) => ({ value: c.amount, color: colorOf(c, i) })),
+    ...items.map((c, i) => ({ value: c.amount, color: categoryAccent(c, i) })),
     ...(other > 0 ? [{ value: other, color: C.outlineVariant }] : []),
   ];
   const sum = total > 0 ? total : categories.reduce((s, c) => s + c.amount, 0);
@@ -622,7 +657,7 @@ function WhereItWent({
           segments={segments}
           centerTop={fmt(sum)}
           centerBottom="spent"
-          onPressSegment={(i) => items[i] && onPress(items[i].id)}
+          onPressSegment={(i) => { const id = items[i]?.id; if (id) onPress(id); }}
         />
       </View>
       <View className="gap-2">
@@ -630,19 +665,20 @@ function WhereItWent({
           const d = hasCompare ? kpiDelta("spent", c.amount, c.compareAmount) : null;
           return (
             <TouchableOpacity
-              key={c.id}
+              key={c.id ?? "none"}
               activeOpacity={0.7}
-              onPress={() => onPress(c.id)}
+              disabled={!c.id}
+              onPress={() => c.id && onPress(c.id)}
               className="flex-row items-center gap-2.5"
             >
               <View
                 className="w-7 h-7 rounded-lg items-center justify-center"
-                style={{ backgroundColor: `${colorOf(c, i)}22` }}
+                style={{ backgroundColor: categoryTile(c, i).bg }}
               >
-                <DynamicIcon name={c.icon ?? "tag"} size={13} color={colorOf(c, i)} />
+                <DynamicIcon name={c.icon ?? "tag"} size={13} color={categoryTile(c, i).icon} />
               </View>
               <Text className="flex-1 text-[13px] font-semibold text-on-surface" numberOfLines={1}>
-                {c.name}
+                {c.id ? c.name : "No category"}
               </Text>
               {d ? (
                 <Text

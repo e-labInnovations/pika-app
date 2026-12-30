@@ -1,26 +1,27 @@
 import * as SecureStore from "expo-secure-store";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { DynamicIcon } from "../Icon";
-import { showAlert } from "../ui/AlertDialog";
-import { formValuesToMutationInput, type TxFormValues } from "../transaction/TransactionForm";
-import { useColors } from "../../theme/colors";
-import { useFormatMoney } from "../../lib/format-currency";
-import { usePendingAIPrefill } from "../../context/AIPrefillBridgeContext";
-import { useGetAccounts } from "../../services/gql/accounts/accounts.service";
-import { useGetCategories } from "../../services/gql/categories/categories.service";
-import { useCreateTransaction } from "../../services/gql/transactions/transactions.service";
-import type { AccountFieldsFragment } from "../../services/gql/types/graphql";
+import { Text, TextInput, View } from "react-native";
+import { PanelButton, PanelLink, type NeedsRow } from "./shared";
+import { showAlert } from "../../ui/AlertDialog";
+import { formValuesToMutationInput, type TxFormValues } from "../../transaction/TransactionForm";
+import { useColors } from "../../../theme/colors";
+import { useFormatMoney } from "../../../lib/format-currency";
+import { usePendingAIPrefill } from "../../../context/AIPrefillBridgeContext";
+import { useGetAccounts } from "../../../services/gql/accounts/accounts.service";
+import { useGetCategories } from "../../../services/gql/categories/categories.service";
+import { useCreateTransaction } from "../../../services/gql/transactions/transactions.service";
+import type { AccountFieldsFragment } from "../../../services/gql/types/graphql";
 
 // Accounts holding cash: nothing (no bank SMS) tells Pika when their balance drifts.
 const CASH = /wallet|cash|purse/i;
 const EVERY_MS = 30 * 86_400_000;
 const SNOOZE_MS = 3 * 86_400_000;
+// Same keys as WalletCheckCard.
 const key = (accountId: string) => `cash_check_${accountId}`;
 
-/** Once a month: "how much cash do you have?" for wallet accounts, adding an adjustment for the difference. */
-export function WalletCheckCard() {
+/** Once a month (was WalletCheckCard): "how much cash do you have?", adding an adjustment for the difference. */
+export function useWalletCheckRows(): NeedsRow[] {
   const C = useColors();
   const fmt = useFormatMoney();
   const { accounts } = useGetAccounts({ limit: 100 });
@@ -43,7 +44,7 @@ export function WalletCheckCard() {
   }, [wallets.map((w) => w.id).join(",")]);
 
   const wallet = nextAsk ? wallets.find((w) => (nextAsk[w.id] ?? 0) <= Date.now()) : undefined;
-  if (!wallet) return null;
+  if (!wallet) return [];
   const pika = wallet.balance ?? 0;
 
   const later = async (account: AccountFieldsFragment, ms: number) => {
@@ -98,56 +99,46 @@ export function WalletCheckCard() {
     }
   };
 
-  return (
-    <View className="rounded-2xl bg-surface-mid p-4 gap-3">
-      <View className="flex-row items-center gap-2">
-        <DynamicIcon name="wallet" size={15} color={C.primaryBright} />
-        <Text className="flex-1 text-[14px] font-semibold text-on-surface">Count your cash</Text>
-        <TouchableOpacity onPress={() => later(wallet, SNOOZE_MS)} hitSlop={10} accessibilityLabel="Later">
-          <DynamicIcon name="x" size={16} color={C.outlineVariant} />
-        </TouchableOpacity>
-      </View>
-      <Text className="text-[13px] text-on-surface-variant">
-        Pika says {wallet.name} has <Text className="font-semibold text-on-surface">{fmt(pika)}</Text>. How much do
-        you have?
-      </Text>
-      <View className="flex-row gap-2">
-        <TextInput
-          value={counted}
-          onChangeText={setCounted}
-          placeholder={pika.toFixed(0)}
-          placeholderTextColor={C.onSurfaceVariant}
-          keyboardType="decimal-pad"
-          className="flex-1 rounded-xl bg-surface px-3 py-2.5 text-[15px] text-on-surface"
-        />
-        {counted.trim() ? (
-          <TouchableOpacity
-            onPress={save}
-            disabled={saving}
-            activeOpacity={0.8}
-            className="px-4 rounded-xl items-center justify-center"
-            style={{ backgroundColor: C.primaryBright }}
-          >
-            {saving ? <ActivityIndicator size="small" color="#fff" /> : <Text className="text-[14px] font-semibold text-white">Save</Text>}
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={() => later(wallet, EVERY_MS)}
-            activeOpacity={0.8}
-            className="px-4 rounded-xl items-center justify-center"
-            style={{ backgroundColor: `${C.primary}1f` }}
-          >
-            <Text className="text-[14px] font-semibold" style={{ color: C.primary }}>
-              It matches
+  const typed = parseFloat(counted.replace(/,/g, ""));
+  const differs = counted.trim() !== "" && Number.isFinite(typed) && Math.abs(typed - pika) >= 0.01;
+
+  return [
+    {
+      key: `wallet-${wallet.id}`,
+      icon: "wallet",
+      color: C.secondary,
+      title: "Count your cash",
+      subtitle: `Pika says ${wallet.name} has ${fmt(pika)}`,
+      cta: "Count",
+      ctaLabel: `Count cash in ${wallet.name}`,
+      panel: (
+        <View className="gap-2">
+          <Text className="text-[13px] text-on-surface-variant">How much do you have?</Text>
+          <View className="flex-row gap-2">
+            <TextInput
+              value={counted}
+              onChangeText={setCounted}
+              placeholder={pika.toFixed(0)}
+              placeholderTextColor={C.onSurfaceVariant}
+              keyboardType="decimal-pad"
+              accessibilityLabel={`Cash in ${wallet.name}`}
+              className="flex-1 rounded-xl bg-surface px-3 text-[15px] text-on-surface"
+              style={{ minHeight: 44 }}
+            />
+            {counted.trim() ? (
+              <PanelButton label="Save" variant="primary" busy={saving} onPress={save} />
+            ) : (
+              <PanelButton label="It matches" onPress={() => later(wallet, EVERY_MS)} />
+            )}
+          </View>
+          {differs && (
+            <Text className="text-[12px] text-on-surface-variant">
+              Adds a {fmt(Math.abs(typed - pika))} cash adjustment ({typed > pika ? "money in" : "spent"}).
             </Text>
-          </TouchableOpacity>
-        )}
-      </View>
-      {counted.trim() !== "" && Number.isFinite(parseFloat(counted)) && Math.abs(parseFloat(counted) - pika) >= 0.01 && (
-        <Text className="text-[12px] text-on-surface-variant">
-          Adds a {fmt(Math.abs(parseFloat(counted) - pika))} cash adjustment ({parseFloat(counted) > pika ? "money in" : "spent"}).
-        </Text>
-      )}
-    </View>
-  );
+          )}
+          <PanelLink label="Ask me later" onPress={() => later(wallet, SNOOZE_MS)} />
+        </View>
+      ),
+    },
+  ];
 }

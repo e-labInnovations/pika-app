@@ -371,7 +371,12 @@ function CalendarSkeleton() {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export function MonthlyCalendarCard() {
+/**
+ * `variant="insights"`: the Insights board look (surface-mid card, small caps "<Month> by day"
+ * title). Default is the original Home card.
+ */
+export function MonthlyCalendarCard({ variant = "home" }: { variant?: "home" | "insights" } = {}) {
+  const insights = variant === "insights";
   const C = useColors();
   const fmt = useFormatMoney();
   const today = new Date();
@@ -390,10 +395,10 @@ export function MonthlyCalendarCard() {
   const isCurrentMonth =
     today.getFullYear() === year && today.getMonth() + 1 === month;
 
-  const monthLabel =
-    (data?.meta?.monthName ??
-      new Date(year, month - 1).toLocaleString("en-US", { month: "long" })) +
-    ` '${String(year).slice(2)}`;
+  const monthName =
+    data?.meta?.monthName ??
+    new Date(year, month - 1).toLocaleString("en-US", { month: "long" });
+  const monthLabel = `${monthName} '${String(year).slice(2)}`;
 
   const prevMonth = () => {
     if (month === 1) {
@@ -414,12 +419,27 @@ export function MonthlyCalendarCard() {
 
   return (
     <>
-      <View className="rounded-2xl p-5 gap-3.5 bg-surface-low">
+      <View
+        className={
+          insights
+            ? "rounded-2xl p-4 gap-3 bg-surface-mid"
+            : "rounded-2xl p-5 gap-3.5 bg-surface-low"
+        }
+      >
         {/* Header */}
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-extrabold tracking-tight text-on-surface">
-            Monthly
-          </Text>
+          {insights ? (
+            <Text
+              className="flex-1 text-[10px] font-extrabold tracking-[1.6px] uppercase text-on-surface-variant"
+              numberOfLines={1}
+            >
+              {monthName} by day
+            </Text>
+          ) : (
+            <Text className="text-base font-extrabold tracking-tight text-on-surface">
+              Monthly
+            </Text>
+          )}
           <View className="flex-row items-center gap-1.5">
             <TouchableOpacity
               onPress={prevMonth}

@@ -8,12 +8,15 @@ export function InsightCard({
   title,
   hint,
   onPressHint,
+  right,
   children,
   className,
 }: {
   title: string;
   hint?: string;
   onPressHint?: () => void;
+  /** Replaces the hint on the right of the title (e.g. a month stepper). */
+  right?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -27,7 +30,9 @@ export function InsightCard({
         >
           {title}
         </Text>
-        {hint ? (
+        {right ? (
+          right
+        ) : hint ? (
           onPressHint ? (
             <TouchableOpacity onPress={onPressHint} hitSlop={8} className="flex-row items-center gap-0.5">
               <Text className="text-[11px] font-bold text-primary-bright">{hint}</Text>
